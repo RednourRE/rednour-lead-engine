@@ -21,7 +21,7 @@ STATE = Path(__file__).resolve().parent.parent / "state" / "state.json"
 def load_state() -> dict:
     if STATE.exists():
         return json.loads(STATE.read_text())
-    return {"seen": [], "call_counts": {}, "last_alert": {}}
+    return {"seen": [], "call_counts": {}, "last_alert": {}, "queue": []}
 
 
 def save_state(s: dict) -> None:
@@ -97,14 +97,24 @@ def main() -> int:
     posted = {1: 0, 2: 0}
     per_channel: dict[str, int] = {}
 
+    # Tier 2 leads held over from earlier days go first, while there's room under today's cap
+    queue = state.setdefault("queue", [])
+    while queue and calls_today < config.DAILY_CALL_CAP:
+        item = queue.pop(0)
+        if slack.already_posted(all_blob, *item["keys"]):
+            continue
+        slack.post(item["channel"], item["text"])
+        calls_today += 1
+        posted[2] = posted.get(2, 0) + 1
+        per_channel[item["channel"]] = per_channel.get(item["channel"], 0) + 1
+
     for l in call:
         if slack.already_posted(all_blob, *l.books, l.case, l.address):
             continue
-        if l.tier != 1 and calls_today >= config.DAILY_CALL_CAP:
-            l.action, l.why = "MAIL", f"{l.why}; over daily cap"
-            mail.append(l)
-            continue
         ch, text = card(l)
+        if l.tier != 1 and calls_today >= config.DAILY_CALL_CAP:
+            queue.append({"channel": ch, "text": text, "keys": [*l.books, l.address]})
+            continue
         slack.post(ch, text)
         calls_today += 1
         posted[l.tier] = posted.get(l.tier, 0) + 1
@@ -129,7 +139,7 @@ def main() -> int:
     save_state(state)
     print(f"[run] CALL posted T1={posted.get(1,0)} T2={posted.get(2,0)} · MAIL={len(mail)} · "
           f"dropped={len(dropped)} ({', '.join(sorted({d.why for d in dropped}))[:300]}) · "
-          f"today {calls_today}/{config.DAILY_CALL_CAP}")
+          f"today {calls_today}/{config.DAILY_CALL_CAP} · queued for tomorrow: {len(queue)}")
     return 0
 
 

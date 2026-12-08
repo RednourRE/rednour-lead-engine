@@ -60,6 +60,9 @@ def _west_end_by_address(address: str, zip_code: str) -> bool:
         m = re.match(r"\d+\s+[NS]\s+(\d+)(ST|ND|RD|TH)", address)
         if m and int(m.group(1)) >= 10:
             return True
+        m = re.match(r"(\d+)\s+(?![NSE]\s)", address)  # e.g. 2013 COLUMBIA ST, 1811 DUNCAN ST
+        if m and int(m.group(1)) >= 1000:
+            return True
     return False
 
 

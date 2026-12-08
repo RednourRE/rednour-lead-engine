@@ -23,11 +23,11 @@ def pva_lookup(address: str) -> dict | None:
         print(f"[pva] {address}: {e}")
         return None
     text = " ".join(BeautifulSoup(r.text, "html.parser").get_text(" ").split())
-    m = re.search(r"Owner:?\s*(.+?)\s+(?:Address|Parcel ID)", text, re.I)
+    m = re.search(r"Owner:?\s*([A-Z0-9&.,'/ -]{3,80}?)\s+(?:Address|Parcel ID)", text)
     pid = re.search(r"Parcel ID:?\s*([0-9A-Z]+)", text, re.I)
     val = re.search(r"Assessed Value:?\s*\$?([\d,]+)", text, re.I)
     time.sleep(0.5)  # be polite to the PVA site
-    if not m and not pid:
+    if not pid:
         return None
     return {
         "owner": m.group(1).strip() if m else "",

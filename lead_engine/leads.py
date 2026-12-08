@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import re
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 
 from . import config
@@ -103,16 +104,24 @@ def enrich_and_rank(leads: list[Lead]) -> list[Lead]:
         if l.kind == "code_lien":
             owner_props.setdefault(l.owner, set()).add(l.address)
 
+    # look up ZIP + PVA for every code-lien address in parallel (4 at a time)
+    todo = [l for l in leads if l.kind == "code_lien" and not _is_institutional(l.owner)]
+    def _look(l):
+        z = zip_for(l.address)
+        return z, (None if z in config.WEST_END_ZIPS else pva_lookup(l.address))
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        results = dict(zip([id(l) for l in todo], ex.map(_look, todo)))
+    print(f"[lookup] {len(todo)} addresses checked")
+
     for l in leads:
         if _is_institutional(l.owner):
             l.action, l.why = "DROP", "institutional owner"
             continue
         if l.kind == "code_lien":
-            l.zip = zip_for(l.address)
+            l.zip, pva = results.get(id(l), ("", None))
             if _west_end_by_address(l.address, l.zip):
                 l.action, l.why = "DROP", "West End"
                 continue
-            pva = pva_lookup(l.address)
             if pva:
                 l.pva_owner, l.assessed = pva["owner"], pva["assessed"]
                 if l.pva_owner and not names_match(l.owner, l.pva_owner):

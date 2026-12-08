@@ -36,7 +36,7 @@ jobs:
           CLERK_USERNAME: ${{ secrets.CLERK_USERNAME }}
           CLERK_PASSWORD: ${{ secrets.CLERK_PASSWORD }}
           DRY_RUN: ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) && '1' || '0' }}
-        run: python -m lead_engine.main
+        run: python -u -m lead_engine.main
       - name: Save dedupe state
         if: always()
         run: |

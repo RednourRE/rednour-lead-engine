@@ -63,6 +63,10 @@ def main() -> int:
     start = (now - timedelta(days=1)).strftime("%m/%d/%Y")
     state = load_state()
 
+    if not config.DRY_RUN and not slack._call("auth.test").get("ok"):
+        print("[slack] bot token rejected — not running, so no filings get marked as handled")
+        return 1
+
     try:
         filings = fetch_filings(start, today)
     except ClerkLoginError as e:

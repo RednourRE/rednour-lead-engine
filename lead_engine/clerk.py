@@ -8,6 +8,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
+from bs4 import BeautifulSoup
 from playwright.sync_api import Page, sync_playwright
 
 from . import config
@@ -54,11 +55,12 @@ def _search(page: Page, types: list[str], start: str, end: str) -> list[Filing]:
     page.get_by_label(re.compile("Start Date", re.I)).fill(start)
     page.get_by_label(re.compile("End Date", re.I)).fill(end)
     page.keyboard.press("Escape")
-    page.get_by_role("button", name=re.compile("Execute Search", re.I)).click()
-    page.wait_for_load_state("domcontentloaded")
-    if "HIT LIST" not in page.inner_text("body").upper():
+    with page.expect_navigation(timeout=180_000, wait_until="domcontentloaded"):
+        page.get_by_role("button", name=re.compile("Execute Search", re.I)).click()
+    html = page.content()
+    if "HIT LIST" not in html.upper():
         return []
-    return _parse_hits(page)
+    return _parse_hits(html)
 
 
 def _cell_lines(text: str) -> list[str]:
@@ -66,23 +68,25 @@ def _cell_lines(text: str) -> list[str]:
             if ln.strip() and ln.strip().upper() not in {"MORE", "VIEW", "DETAILS"}]
 
 
-def _parse_hits(page: Page) -> list[Filing]:
+def _parse_hits(html: str) -> list[Filing]:
+    """Parse the hit-list table from raw HTML (fast even for 500+ rows)."""
     out: list[Filing] = []
-    for row in page.locator("table tr").all():
-        cells = row.locator("td").all()
+    soup = BeautifulSoup(html, "html.parser")
+    for row in soup.find_all("tr"):
+        cells = row.find_all("td", recursive=False)
         if len(cells) < 8:
             continue
-        texts = [c.inner_text() for c in cells]
-        # Columns: Image? | Details | Grantor/Debtor | Grantee | Legal | Date | Book | Type | Xref
-        date = next((t.strip() for t in texts if DATE_RE.fullmatch(t.strip())), "")
-        book = next((t.strip() for t in texts if BOOK_RE.fullmatch(t.strip())), "")
+        texts = [c.get_text("\n").strip() for c in cells]
+        flat = [" ".join(t.split()) for t in texts]
+        date = next((t for t in flat if DATE_RE.fullmatch(t)), "")
+        book = next((t for t in flat if BOOK_RE.fullmatch(t)), "")
         if not date or not book:
             continue
-        idx_date = [t.strip() for t in texts].index(date)
-        grantors = _cell_lines(texts[idx_date - 3]) if idx_date >= 3 else []
-        grantees = _cell_lines(texts[idx_date - 2]) if idx_date >= 2 else []
-        legal = " ".join(_cell_lines(texts[idx_date - 1]))
-        doc_type = texts[idx_date + 2].strip() if len(texts) > idx_date + 2 else ""
+        i = flat.index(date)
+        grantors = _cell_lines(texts[i - 3]) if i >= 3 else []
+        grantees = _cell_lines(texts[i - 2]) if i >= 2 else []
+        legal = " ".join(_cell_lines(texts[i - 1]))
+        doc_type = flat[i + 2] if len(flat) > i + 2 else ""
         out.append(Filing(grantors, grantees, legal, date, book, doc_type))
     return out
 
@@ -95,7 +99,7 @@ def fetch_filings(start: str, end: str) -> list[Filing]:
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
         page = browser.new_page()
-        page.set_default_timeout(45_000)
+        page.set_default_timeout(120_000)
         _login(page)
         for types in config.SEARCHES:
             try:

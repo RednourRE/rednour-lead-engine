@@ -25,6 +25,9 @@ def load_state() -> dict:
 
 
 def save_state(s: dict) -> None:
+    if config.DRY_RUN:  # a test run never marks filings as handled
+        print("[dry run] state not saved")
+        return
     s["seen"] = s["seen"][-5000:]
     STATE.parent.mkdir(exist_ok=True)
     STATE.write_text(json.dumps(s, indent=1, sort_keys=True))

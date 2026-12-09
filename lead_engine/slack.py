@@ -1,6 +1,7 @@
 """Minimal Slack Web API client (bot token)."""
 from __future__ import annotations
 
+import json
 import re
 import time
 
@@ -44,7 +45,10 @@ def recent_text(channel: str, days: int = 3) -> str:
         if cursor:
             params["cursor"] = cursor
         data = _call("conversations.history", **params)
-        texts += [m.get("text", "") for m in data.get("messages", [])]
+        for m in data.get("messages", []):
+            # card text can live in blocks/attachments (e.g. Brandon's bot), not just "text"
+            texts.append(m.get("text", "") + " " + json.dumps(m.get("blocks", [])) + " "
+                         + json.dumps(m.get("attachments", [])))
         cursor = (data.get("response_metadata") or {}).get("next_cursor")
         if not cursor:
             break

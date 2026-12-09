@@ -10,7 +10,7 @@ on:
       dry_run:
         description: "Print to the log instead of posting to Slack"
         type: boolean
-        default: true
+        default: false
 
 permissions:
   contents: write

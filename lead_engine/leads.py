@@ -175,15 +175,22 @@ def _enrich_probate(l: Lead) -> None:
     then value + ZIP for each. Never guesses: weak or missing matches are labeled RESEARCH."""
     l.tier, l.action, l.why = 1, "CALL", "will / affidavit of descent recorded"
     toks = l.owner.split()
-    hits = pva_owner_search(" ".join(toks[:2])) if len(toks) >= 2 else []
-    if hits is None:
+    cands, failed = [], False
+    # most specific search first (full name), then LAST FIRST; common names return many parcels
+    for q in dict.fromkeys([" ".join(toks), " ".join(toks[:2])]) if len(toks) >= 2 else []:
+        hits = pva_owner_search(q)
+        if hits is None:
+            failed = True
+            continue
+        for h in hits:
+            g = decedent_match(l.owner, h["owner"])
+            if g and all(c["parcel"] != h["parcel"] for c in cands):
+                cands.append({**h, "grade": g})
+        if cands:
+            break
+    if failed and not cands:
         l.research = "PVA site did not answer — property not checked yet; look up by name"
         return
-    cands = []
-    for h in hits:
-        g = decedent_match(l.owner, h["owner"])
-        if g:
-            cands.append({**h, "grade": g})
     cands.sort(key=lambda c: GRADE_ORDER[c["grade"]])
     for c in cands[:6]:
         c["zip"] = zip_for(c["address"])

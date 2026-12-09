@@ -119,6 +119,14 @@ def main() -> int:
     state = load_state()
 
     import os
+    if os.environ.get("TEST_PROBATE"):
+        from .leads import _enrich_probate
+        for name in os.environ["TEST_PROBATE"].split(";"):
+            l = Lead("probate", name, owner=name.strip().upper(), date=today, books=["TEST"])
+            _enrich_probate(l)
+            print(f"\n=== {l.owner} -> {l.action} ({l.why})\n{probate_text(l)}")
+        return 0
+
     if os.environ.get("TEST_CARD") == "1":
         text = (":rotating_light: *TEST card — call logger check* · not a real lead\n"
                 "*Owner:* TEST OWNER\n_Type any 10-digit number, pick an outcome, and the call should log below._")

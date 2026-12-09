@@ -11,6 +11,10 @@ on:
         description: "Print to the log instead of posting to Slack"
         type: boolean
         default: false
+      test_probate:
+        description: 'Dry-run probate lookup for names (LAST FIRST M;LAST FIRST...) — prints cards, posts nothing'
+        required: false
+        default: ''
       test_card:
         description: "Only post one test card to #commercial-leads"
         type: boolean
@@ -40,6 +44,7 @@ jobs:
           CLERK_USERNAME: ${{ secrets.CLERK_USERNAME }}
           CLERK_PASSWORD: ${{ secrets.CLERK_PASSWORD }}
           DRY_RUN: ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) && '1' || '0' }}
+          TEST_PROBATE: ${{ github.event_name == 'workflow_dispatch' && inputs.test_probate || '' }}
           TEST_CARD: ${{ (github.event_name == 'workflow_dispatch' && inputs.test_card) && '1' || '0' }}
           CALL_LOGGER: "1"
         run: python -u -m lead_engine.main

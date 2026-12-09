@@ -28,6 +28,8 @@ QUIET_END_HOUR = 8
 CLERK_BASE = "https://search.jeffersondeeds.com"
 PVA_LISTING = ("https://jeffersonpva.ky.gov/property-search/property-listings/"
                "?psfldAddress={addr}&propertySearchFormButton=Search&searchType=StreetSearch")
+PVA_OWNER_SEARCH = ("https://jeffersonpva.ky.gov/property-search/property-listings/"
+                    "?psfldOwner={name}&propertySearchFormButton=Search&searchType=OwnerSearch")
 CENSUS_GEOCODER = ("https://geocoding.geo.census.gov/geocoder/locations/onelineaddress"
                    "?address={addr}&benchmark=Public_AR_Current&format=json")
 

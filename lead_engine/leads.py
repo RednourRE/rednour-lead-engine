@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 
 from . import config
 from .clerk import Filing
-from .lookup import names_match, pva_lookup, zip_for
+from .lookup import decedent_match, names_match, pva_lookup, pva_owner_search, zip_for
 
 CODE_TYPES = {"BLDG & HOUSING", "CITY LIEN", "BOARDING LIEN"}
 LP_TYPES = {"LIS PENDENS", "LIS PENDING METRO", "LIS PENDENS STATE"}
@@ -33,6 +33,9 @@ class Lead:
     tier: int = 3
     action: str = "MAIL"          # CALL | MAIL | DROP
     why: str = ""
+    grantees: list = field(default_factory=list)   # probate: names indexed as grantees
+    parcels: list = field(default_factory=list)    # probate: PVA candidate parcels
+    research: str = ""            # probate: what still has to be verified
 
 
 def _norm_addr(s: str) -> str:
@@ -95,7 +98,8 @@ def build_leads(filings: list[Filing]) -> list[Lead]:
             lead.books.append(f.book)
         elif t in PROBATE_TYPES:
             key = f"{owner}|{f.book}"
-            lead = leads.setdefault(key, Lead("probate", key, owner=owner, date=f.date, legal=f.legal))
+            lead = leads.setdefault(key, Lead("probate", key, owner=owner, date=f.date, legal=f.legal,
+                                              grantees=[g for g in f.grantees if g != owner]))
             lead.books.append(f.book)
     return list(leads.values())
 
@@ -159,8 +163,48 @@ def enrich_and_rank(leads: list[Lead]) -> list[Lead]:
             if _west_end_by_legal(l.legal):
                 l.action, l.why = "DROP", "West End (legal description)"
                 continue
-            l.tier, l.action, l.why = 1, "CALL", "will / affidavit of descent recorded"
+            _enrich_probate(l)
     return leads
+
+
+GRADE_ORDER = {"exact": 0, "initial": 1, "first+last": 2}
+
+
+def _enrich_probate(l: Lead) -> None:
+    """Find the decedent's Jefferson parcels by PVA owner name (strict whole-name match),
+    then value + ZIP for each. Never guesses: weak or missing matches are labeled RESEARCH."""
+    l.tier, l.action, l.why = 1, "CALL", "will / affidavit of descent recorded"
+    toks = l.owner.split()
+    hits = pva_owner_search(" ".join(toks[:2])) if len(toks) >= 2 else []
+    if hits is None:
+        l.research = "PVA site did not answer — property not checked yet; look up by name"
+        return
+    cands = []
+    for h in hits:
+        g = decedent_match(l.owner, h["owner"])
+        if g:
+            cands.append({**h, "grade": g})
+    cands.sort(key=lambda c: GRADE_ORDER[c["grade"]])
+    for c in cands[:6]:
+        c["zip"] = zip_for(c["address"])
+        det = pva_lookup(c["address"])
+        c["assessed"] = det["assessed"] if det and det.get("parcel") == c["parcel"] else None
+    kept = [c for c in cands if not _west_end_by_address(c["address"].upper(), c.get("zip", ""))]
+    if cands and not kept:
+        l.action, l.why = "DROP", "West End (PVA parcel)"
+        return
+    l.parcels = kept
+    owners = {c["owner"] for c in kept}
+    if not kept:
+        l.tier = 2
+        l.research = ("no Jefferson parcel under this exact name on PVA — may be deeded already, "
+                      "titled to a spouse/trust, spelled differently, or outside Jefferson")
+    elif any(c["grade"] == "first+last" for c in kept) or len(owners) > 1:
+        l.research = ("name-only match (no middle name to confirm) — verify it is the same person "
+                      "(deed book/page on the affidavit, obituary address) before calling")
+    if kept:
+        top = kept[0]
+        l.address, l.zip, l.pva_owner, l.assessed = top["address"], top.get("zip", ""), top["owner"], top.get("assessed")
 
 
 def rank_key(l: Lead) -> tuple:

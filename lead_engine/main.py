@@ -86,10 +86,29 @@ def card(l: Lead) -> tuple[str, str, list]:
                 f"*Case:* {l.case or 'n/a'} · *Book/Page:* {books}\n*Legal:* {l.legal or 'n/a'}\n"
                 f"_Street address is not on the clerk index — look the owner up by name (Forewarn/DataSift)._")
         return config.CH_LIS_PENDENS, f"New lis pendens: {l.owner}", card_blocks(text, l.owner)
-    text = (f":rotating_light: *New will / estate — Jefferson County KY* · recorded {l.date} · [Tier 1]\n"
-            f"*Decedent:* {l.owner}\n*Book/Page:* {books}\n"
-            f"_Find the decedent's property and the heirs / executor (Forewarn/DataSift)._")
-    return config.CH_PROBATE, f"New will/estate: {l.owner}", card_blocks(text, l.owner)
+    return config.CH_PROBATE, f"New will/estate: {l.owner}", card_blocks(probate_text(l), l.owner)
+
+
+def probate_text(l: Lead) -> str:
+    books = ", ".join(l.books)
+    lines = [f":rotating_light: *New will / estate — Jefferson County KY* · recorded {l.date} · [Tier {l.tier}]",
+             f"*Decedent (clerk index):* {l.owner} · *Book/Page:* {books}"]
+    if l.parcels:
+        for i, c in enumerate(l.parcels[:3], 1):
+            val = f"${c['assessed']:,} PVA assessment (not ARV)" if c.get("assessed") else "value n/a"
+            lines.append(f"*Property {i}:* {c['address'].title()}, Louisville KY {c.get('zip', '')} · {val} · "
+                         f"parcel {c['parcel']} · name match: {c['grade']}")
+            lines.append(f"     PVA-listed owners: {c['owner']} _(other owners' status/survivorship not verified)_")
+        if len(l.parcels) > 3:
+            lines.append(f"     + {len(l.parcels) - 3} more matching parcels on PVA")
+    else:
+        lines.append("*Property:* not found on PVA")
+    lines.append(f"*Indexed grantees (clerk):* {'; '.join(l.grantees[:8]) if l.grantees else 'none indexed'}")
+    lines.append("*Personal representative:* appointment not verified — check kypublicnotice.com "
+                 "(Jefferson fiduciary notices) and the District Court probate file")
+    if l.research:
+        lines.append(f":mag: *RESEARCH:* {l.research}")
+    return "\n".join(lines)
 
 
 def main() -> int:

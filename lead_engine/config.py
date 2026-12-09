@@ -6,6 +6,7 @@ SLACK_BOT_TOKEN = os.environ.get("SLACK_BOT_TOKEN", "")
 CLERK_USERNAME = os.environ.get("CLERK_USERNAME", "")
 CLERK_PASSWORD = os.environ.get("CLERK_PASSWORD", "")
 DRY_RUN = os.environ.get("DRY_RUN", "0") == "1"
+CALL_LOGGER = os.environ.get("CALL_LOGGER", "0") == "1"  # number box + outcome picker on cards
 
 # Slack users
 GARRETT = "U0CJFN636V6"

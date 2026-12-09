@@ -33,27 +33,63 @@ def save_state(s: dict) -> None:
     STATE.write_text(json.dumps(s, indent=1, sort_keys=True))
 
 
-def card(l: Lead) -> tuple[str, str]:
+OUTCOMES = ["No Answer", "Voicemail", "Wrong Number", "Disconnected", "DNC Correct", "Not Interested",
+            "Callback Requested", "Interested – HOT", "Appointment Set", "Already Sold / Listed"]
+HOW_TO = ("Type the number you called in the box, then pick what happened: the call is logged on this card "
+          "with that number. Another number for the same person: type it and pick again.")
+
+
+def card_blocks(text: str, name: str) -> list:
+    """Lead card in the same layout as the lis pendens cards: details, number box, outcome picker."""
+    blocks = [{"type": "section", "text": {"type": "mrkdwn", "text": text}}]
+    if config.CALL_LOGGER:
+        blocks += [
+            {"type": "context", "block_id": "log_help",
+             "elements": [{"type": "mrkdwn", "text": f"_then pick what happened_ · *{name}*\n{HOW_TO}"}]},
+            {"type": "input", "block_id": "num_0", "optional": True, "dispatch_action": False,
+             "label": {"type": "plain_text", "text": "Number you called"},
+             "element": {"type": "plain_text_input", "action_id": "number",
+                         "placeholder": {"type": "plain_text", "text": "(502) 555-1234"}}},
+            {"type": "actions", "block_id": "log_controls",
+             "elements": [{"type": "static_select", "action_id": "log_outcome",
+                           "placeholder": {"type": "plain_text", "text": "Pick what happened"},
+                           "options": [{"text": {"type": "plain_text", "text": o}, "value": o} for o in OUTCOMES]}]},
+        ]
+    else:
+        blocks.append({"type": "context", "elements": [{"type": "mrkdwn", "text":
+                       "_Not called yet — reply in thread with each call: `#1 · (502) 555-1234 · outcome · next: day/time`_"}]})
+    return blocks
+
+
+def _pva(l: Lead) -> str:
+    if l.assessed:
+        return f"{l.pva_owner or 'owner n/a'} · ${l.assessed:,}"
+    return l.pva_owner or "unverified"
+
+
+def card(l: Lead) -> tuple[str, str, list]:
     books = ", ".join(l.books)
-    rec = f"*Recorded:* {l.date} · *Book:* {books}"
-    pva = (f" · *PVA:* {l.pva_owner or 'owner n/a'}, ${l.assessed:,}" if l.assessed
-           else (f" · *PVA:* {l.pva_owner}" if l.pva_owner else " · *PVA:* unverified"))
-    log = "_Not called yet — reply in thread with each call: `#1 · (502) 555-1234 · outcome · next: day/time`_"
     if l.kind == "code_lien":
         work = "+".join(sorted(l.work_types))
-        text = (f":house: *{l.address.title()}, Louisville KY {l.zip}* — [Jefferson] [Code Lien – {work}] "
-                f"[Tier {l.tier}] [CALL]\n*Owner:* {l.owner} · *Filings:* {len(l.books)} · {rec}{pva}\n"
-                f"*Why call:* {l.why}\n{log}")
-        return config.CH_CODE_LIENS, text
+        label = {"BOARD": "Boarded / vacant", "CLEAN": "Lot cleaning", "LIEN": "Code fine lien"}
+        kinds = " + ".join(label.get(w, w) for w in sorted(l.work_types))
+        text = (f":rotating_light: *New code lien — Jefferson County KY* · recorded {l.date} · [Tier {l.tier}]\n"
+                f"*Property:* {l.address.title()}, Louisville KY {l.zip}\n"
+                f"*Owner:* {l.owner}\n"
+                f"*Lien type:* {kinds} · *Filings:* {len(l.books)} · *Book/Page:* {books}\n"
+                f"*PVA:* {_pva(l)}\n*Why call:* {l.why}")
+        return config.CH_CODE_LIENS, f"New code lien: {l.address.title()} ({work})", card_blocks(text, l.owner)
     if l.kind == "lis_pendens":
         others = "; ".join(l.other_parties[:6]) or "n/a"
-        text = (f":house: *{l.legal.title() or 'see legal'}* — [Jefferson] [Lis Pendens] [Tier 1] [CALL]\n"
-                f"*Owner/defendant:* {l.owner} · *Case:* {l.case or 'n/a'} · *Other parties:* {others}\n"
-                f"{rec}\n_Address: look up the owner by name (Forewarn/DataSift)._\n{log}")
-        return config.CH_LIS_PENDENS, text
-    text = (f":house: *{l.owner}* — [Jefferson] [Probate – Will/Affidavit recorded] [Tier 1] [CALL]\n"
-            f"{rec}\n_Find the decedent's property and the heirs/executor (Forewarn/DataSift)._\n{log}")
-    return config.CH_PROBATE, text
+        text = (f":rotating_light: *New lis pendens — Jefferson County KY* · recorded {l.date} · [Tier 1]\n"
+                f"*Defendant / owner:* {l.owner}\n*Other parties:* {others}\n"
+                f"*Case:* {l.case or 'n/a'} · *Book/Page:* {books}\n*Legal:* {l.legal or 'n/a'}\n"
+                f"_Street address is not on the clerk index — look the owner up by name (Forewarn/DataSift)._")
+        return config.CH_LIS_PENDENS, f"New lis pendens: {l.owner}", card_blocks(text, l.owner)
+    text = (f":rotating_light: *New will / estate — Jefferson County KY* · recorded {l.date} · [Tier 1]\n"
+            f"*Decedent:* {l.owner}\n*Book/Page:* {books}\n"
+            f"_Find the decedent's property and the heirs / executor (Forewarn/DataSift)._")
+    return config.CH_PROBATE, f"New will/estate: {l.owner}", card_blocks(text, l.owner)
 
 
 def main() -> int:
@@ -109,7 +145,7 @@ def main() -> int:
         item = queue.pop(0)
         if slack.already_posted(all_blob, *item["keys"]):
             continue
-        slack.post(item["channel"], item["text"])
+        slack.post(item["channel"], item["text"], item.get("blocks"))
         calls_today += 1
         posted[2] = posted.get(2, 0) + 1
         per_channel[item["channel"]] = per_channel.get(item["channel"], 0) + 1
@@ -117,11 +153,11 @@ def main() -> int:
     for l in call:
         if slack.already_posted(all_blob, *l.books, l.case, l.address):
             continue
-        ch, text = card(l)
+        ch, text, blocks = card(l)
         if l.tier != 1 and calls_today >= config.DAILY_CALL_CAP:
-            queue.append({"channel": ch, "text": text, "keys": [*l.books, l.address]})
+            queue.append({"channel": ch, "text": text, "blocks": blocks, "keys": [*l.books, l.address]})
             continue
-        slack.post(ch, text)
+        slack.post(ch, text, blocks)
         calls_today += 1
         posted[l.tier] = posted.get(l.tier, 0) + 1
         per_channel[ch] = per_channel.get(ch, 0) + 1
@@ -138,10 +174,11 @@ def main() -> int:
     for l in commercial:  # Garrett's list-or-buy pile; not on Chandler's cap
         work = "+".join(sorted(l.work_types))
         val = f"${l.assessed:,}" if l.assessed else "n/a"
-        slack.post(config.CH_COMMERCIAL,
-                   f":office: *{l.address.title()}, Louisville KY {l.zip}* — [Jefferson] [Commercial – Code Lien {work}]\n"
-                   f"*Owner:* {l.owner} · *Filings:* {len(l.books)} · *Recorded:* {l.date} · *Book:* {', '.join(l.books)} · "
-                   f"*PVA:* {l.pva_owner or 'n/a'}, {val}\n*Why:* {l.why} — list or buy")
+        ctext = (f":office: *New commercial lead — Jefferson County KY* · recorded {l.date}\n"
+                 f"*Property:* {l.address.title()}, Louisville KY {l.zip}\n*Owner:* {l.owner}\n"
+                 f"*Code lien:* {work} · *Filings:* {len(l.books)} · *Book/Page:* {', '.join(l.books)}\n"
+                 f"*PVA:* {l.pva_owner or 'n/a'} · {val}\n*Why:* {l.why} — list or buy")
+        slack.post(config.CH_COMMERCIAL, f"Commercial lead: {l.address.title()}", card_blocks(ctext, l.owner))
     if commercial and not quiet:
         slack.post(config.CH_COMMERCIAL, f":office: <@{config.GARRETT}> {len(commercial)} new commercial lead(s) to list or buy.")
 

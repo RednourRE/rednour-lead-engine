@@ -14,7 +14,8 @@ API = "https://slack.com/api/"
 
 def _call(method: str, **params) -> dict:
     if config.DRY_RUN and method == "chat.postMessage":
-        print(f"\n[DRY RUN -> {params.get('channel')}]\n{params.get('text')}\n")
+        print(f"\n[DRY RUN -> {params.get('channel')}]\n{params.get('text')}\n"
+              f"{'(with call-log box)' if 'blocks' in params else ''}")
         return {"ok": True, "ts": "dry"}
     for attempt in range(3):
         r = requests.post(API + method, data=params,
@@ -29,9 +30,11 @@ def _call(method: str, **params) -> dict:
     return {"ok": False, "error": "rate_limited"}
 
 
-def post(channel: str, text: str) -> str:
-    data = _call("chat.postMessage", channel=channel, text=text, unfurl_links="false",
-                 unfurl_media="false")
+def post(channel: str, text: str, blocks: list | None = None) -> str:
+    params = dict(channel=channel, text=text, unfurl_links="false", unfurl_media="false")
+    if blocks:
+        params["blocks"] = json.dumps(blocks)
+    data = _call("chat.postMessage", **params)
     time.sleep(1.1)  # stay under Slack's 1 msg/sec per channel limit
     return data.get("ts", "")
 

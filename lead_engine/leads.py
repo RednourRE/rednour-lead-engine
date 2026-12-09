@@ -187,8 +187,6 @@ def _enrich_probate(l: Lead) -> None:
     cands.sort(key=lambda c: GRADE_ORDER[c["grade"]])
     for c in cands[:6]:
         c["zip"] = zip_for(c["address"])
-        det = pva_lookup(c["address"])
-        c["assessed"] = det["assessed"] if det and det.get("parcel") == c["parcel"] else None
     kept = [c for c in cands if not _west_end_by_address(c["address"].upper(), c.get("zip", ""))]
     if cands and not kept:
         l.action, l.why = "DROP", "West End (PVA parcel)"

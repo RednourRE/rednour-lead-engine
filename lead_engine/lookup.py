@@ -62,40 +62,57 @@ SUFFIXES = {"JR", "SR", "II", "III", "IV", "V"}
 NAME_NOISE = {"ET", "UX", "AL", "VIR", "ESTATE", "OF", "THE", "DECEASED", "DEC", "TRUSTEE", "TR"}
 
 
-def pva_owner_search(name: str) -> list[dict] | None:
-    """PVA owner-name search. Returns [{'address','owner','parcel'}] (possibly empty),
-    or None if the site could not be read (so a failure never looks like 'no property')."""
-    url = config.PVA_OWNER_SEARCH.format(name=quote_plus(name))
+DETAIL_RE = re.compile(r"Next Property (.+?) Owner (.+?) Parcel ID ([0-9A-Z]{8,14}) Assessed Value ([\d,]+)")
+
+
+def _pva_get(url: str):
     try:
         r = requests.get(url, headers=UA, timeout=30)
         r.raise_for_status()
     except requests.RequestException as e:
-        print(f"[pva-owner] {name}: {e}")
+        print(f"[pva] {url}: {e}")
         return None
     time.sleep(0.5)
+    return r
+
+
+def _detail(text: str) -> dict | None:
+    m = DETAIL_RE.search(text)
+    if not m:
+        return None
+    return {"address": m.group(1).strip(), "owner": m.group(2).strip(), "parcel": m.group(3),
+            "assessed": int(m.group(4).replace(",", ""))}
+
+
+def pva_owner_search(name: str) -> list[dict] | None:
+    """PVA owner-name search -> [{'address','owner','parcel','assessed'}] read from each parcel's
+    detail page (possibly empty), or None if the site could not be read, so a failure never
+    looks like 'no property'."""
+    r = _pva_get(config.PVA_OWNER_SEARCH.format(name=quote_plus(name)))
+    if r is None:
+        return None
     soup = BeautifulSoup(r.text, "html.parser")
-    if os.environ.get("TEST_PROBATE"):
-        t = " ".join(soup.get_text(" ").split())
-        j = t.find("Parcel")
-        print("[pva-debug url]", r.url)
-        print("[pva-debug text]", repr(t[max(0, j - 1500):j + 2500]))
-    out = []
-    for row in soup.find_all("tr"):
-        cells = [" ".join(c.get_text(" ").split()) for c in row.find_all("td")]
-        if len(cells) >= 4 and re.fullmatch(r"[0-9A-Z]{8,14}", cells[-1] or ""):
-            out.append({"address": cells[0], "owner": cells[1], "parcel": cells[-1]})
-    if out:
-        return out
     text = " ".join(soup.get_text(" ").split())
-    if re.search(r"\b0 records found|no records|no results", text, re.I):
-        return []
-    # a single hit can open the parcel detail page directly
-    pid = re.search(r"Parcel ID:?\s*([0-9A-Z]{8,14})", text, re.I)
-    own = re.search(r"Owner:?\s*([A-Z0-9&.,'/ -]{3,120}?)\s+(?:Address|Parcel ID|Mailing)", text)
-    adr = re.search(r"(?:Location|Address):?\s*(\d+[A-Z0-9 .'-]{3,60}?)\s+(?:Owner|Parcel|Mailing|LOUISVILLE)", text)
-    if pid and own and adr:
-        return [{"address": adr.group(1).strip(), "owner": own.group(1).strip(), "parcel": pid.group(1)}]
-    return []
+    one = _detail(text)
+    if one:  # a single hit opens the parcel's detail page directly
+        return [one]
+    links = []
+    for a in soup.find_all("a", href=True):
+        h = a["href"]
+        if "property-details" in h and "lrsn=" in h and h not in links:
+            links.append(h if h.startswith("http") else "https://jeffersonpva.ky.gov" + h)
+    if not links:
+        if re.search(r"\b0 records found", text) or "records found" not in text:
+            return []
+        print(f"[pva-owner] {name}: results page had no parcel links")
+        return None
+    out = []
+    for h in links[:25]:
+        d = _pva_get(h)
+        det = _detail(" ".join(BeautifulSoup(d.text, "html.parser").get_text(" ").split())) if d else None
+        if det:
+            out.append(det)
+    return out
 
 
 def _tokens(s: str) -> list[str]:

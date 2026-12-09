@@ -1,6 +1,7 @@
 """Owner check on the Jefferson PVA (free address search) and ZIP via the US Census geocoder."""
 from __future__ import annotations
 
+import os
 import re
 import time
 from urllib.parse import quote_plus
@@ -73,6 +74,9 @@ def pva_owner_search(name: str) -> list[dict] | None:
         return None
     time.sleep(0.5)
     soup = BeautifulSoup(r.text, "html.parser")
+    if os.environ.get("TEST_PROBATE"):
+        for row in soup.find_all("tr")[:4]:
+            print("[pva-debug row]", repr(str(row)[:1500]))
     out = []
     for row in soup.find_all("tr"):
         cells = [" ".join(c.get_text(" ").split()) for c in row.find_all("td")]

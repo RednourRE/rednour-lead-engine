@@ -11,6 +11,10 @@ on:
         description: "Print to the log instead of posting to Slack"
         type: boolean
         default: false
+      test_card:
+        description: "Only post one test card to #commercial-leads"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -36,6 +40,8 @@ jobs:
           CLERK_USERNAME: ${{ secrets.CLERK_USERNAME }}
           CLERK_PASSWORD: ${{ secrets.CLERK_PASSWORD }}
           DRY_RUN: ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) && '1' || '0' }}
+          TEST_CARD: ${{ (github.event_name == 'workflow_dispatch' && inputs.test_card) && '1' || '0' }}
+          CALL_LOGGER: "1"
         run: python -u -m lead_engine.main
       - name: Save dedupe state
         if: always()

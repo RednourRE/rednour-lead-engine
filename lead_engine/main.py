@@ -99,6 +99,13 @@ def main() -> int:
     start = (now - timedelta(days=1)).strftime("%m/%d/%Y")
     state = load_state()
 
+    import os
+    if os.environ.get("TEST_CARD") == "1":
+        text = (":rotating_light: *TEST card — call logger check* · not a real lead\n"
+                "*Owner:* TEST OWNER\n_Type any 10-digit number, pick an outcome, and the call should log below._")
+        slack.post(config.CH_COMMERCIAL, "Test card", card_blocks(text, "TEST OWNER"))
+        return 0
+
     if not config.DRY_RUN and not slack._call("auth.test").get("ok"):
         print("[slack] bot token rejected — not running, so no filings get marked as handled")
         return 1

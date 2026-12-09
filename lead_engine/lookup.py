@@ -75,8 +75,9 @@ def pva_owner_search(name: str) -> list[dict] | None:
     time.sleep(0.5)
     soup = BeautifulSoup(r.text, "html.parser")
     if os.environ.get("TEST_PROBATE"):
-        for row in soup.find_all("tr")[:4]:
-            print("[pva-debug row]", repr(str(row)[:1500]))
+        i = r.text.find("records found")
+        print("[pva-debug status]", r.status_code, len(r.text), r.url)
+        print("[pva-debug html]", repr(r.text[max(0, i - 300):i + 3000] if i >= 0 else r.text[:3000]))
     out = []
     for row in soup.find_all("tr"):
         cells = [" ".join(c.get_text(" ").split()) for c in row.find_all("td")]

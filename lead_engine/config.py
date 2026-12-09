@@ -17,6 +17,7 @@ CH_LIS_PENDENS = "C0C3N7272RY"  # #lis-pendens-alert
 CH_PROBATE = "C0CFMUGPWD7"      # #probate-alert
 CH_MAIL = "C0CQSQQMSQH"         # #mail-nurture-list
 CH_FOLLOWUPS = "C0CQQ38Q6CS"    # #lead-follow-ups (system alerts)
+CH_COMMERCIAL = "C0CR26P2H6D"   # #commercial-leads (Garrett: list or buy)
 
 DAILY_CALL_CAP = 25
 TIMEZONE = "America/New_York"
@@ -45,11 +46,13 @@ WEST_END_LEGAL_WORDS = ["PARKLAND", "PARK DUVALLE", "SHAWNEE", "PORTLAND", "RUSS
 INSTITUTIONAL_WORDS = ["HOUSING AUTHORITY", "CHURCH", "MINISTR", "BAPTIST", "EVANGELICAL",
                        "TEMPLE", "MISSIONARY", "DIOCESE", "ARCHDIOCESE", "VOLUNTEERS OF AMERICA",
                        "COMMUNITY DEVELOPMENT", "HABITAT FOR HUMANITY", "OPTIMIST CLUB",
-                       "ESSENTIAL HOUSING", "MULTIFAMILY", "APARTMENTS", "SFR ", "SFR WORKFORCE",
+                       "ESSENTIAL HOUSING", "SFR ", "SFR WORKFORCE",
                        "ALPHA SFR", "INVITATION HOMES", "VINEBROOK", "TRICON", "PROGRESS RESIDENTIAL",
                        "METRO GOVERNMENT", "COMMONWEALTH OF KENTUCKY", "UNIVERSITY", "SCHOOL",
-                       "CAR WASH", "SAFE & SECURE HOUSING", "MORTGAGE ASSISTANCE CENTER"]
-COMMERCIAL_VALUE_LIMIT = 1_500_000  # assessed value above this = commercial, dropped
+                       "SAFE & SECURE HOUSING", "MORTGAGE ASSISTANCE CENTER"]
+COMMERCIAL_VALUE_LIMIT = 750_000  # assessed value at/above this = commercial lead for Garrett
+COMMERCIAL_WORDS = ["MULTIFAMILY", "APARTMENT", "CAR WASH", "PLAZA", "CENTER", "SHOPPING", "MOTEL", "HOTEL",
+                    "STORAGE", "WAREHOUSE", "INDUSTRIAL", "RESTAURANT", "AUTO", "PARTNERSHIP", "FARMS"]
 
 ENTITY_WORDS = [" LLC", " INC", " CORP", " CO ", " TRUST", "PROPERTIES", "INVEST", "HOLDINGS",
                 " LP", " LTD", "PARTNERSHIP", "REAL ESTATE", "CAPITAL", " LAND TRUST"]

@@ -98,6 +98,8 @@ def main() -> int:
     call = sorted([l for l in leads if l.action == "CALL"], key=rank_key)
     mail = [l for l in leads if l.action == "MAIL"]
     dropped = [l for l in leads if l.action == "DROP"]
+    commercial = [l for l in leads if l.action == "COMMERCIAL"
+                  and not slack.already_posted(all_blob, *l.books, l.address)]
     posted = {1: 0, 2: 0}
     per_channel: dict[str, int] = {}
 
@@ -133,6 +135,16 @@ def main() -> int:
         for i in range(0, len(lines), 40):
             slack.post(config.CH_MAIL, "\n".join(lines[i:i + 40]))
 
+    for l in commercial:  # Garrett's list-or-buy pile; not on Chandler's cap
+        work = "+".join(sorted(l.work_types))
+        val = f"${l.assessed:,}" if l.assessed else "n/a"
+        slack.post(config.CH_COMMERCIAL,
+                   f":office: *{l.address.title()}, Louisville KY {l.zip}* — [Jefferson] [Commercial – Code Lien {work}]\n"
+                   f"*Owner:* {l.owner} · *Filings:* {len(l.books)} · *Recorded:* {l.date} · *Book:* {', '.join(l.books)} · "
+                   f"*PVA:* {l.pva_owner or 'n/a'}, {val}\n*Why:* {l.why} — list or buy")
+    if commercial and not quiet:
+        slack.post(config.CH_COMMERCIAL, f":office: <@{config.GARRETT}> {len(commercial)} new commercial lead(s) to list or buy.")
+
     if not quiet:
         for ch, n in per_channel.items():
             slack.post(ch, f":rotating_light: <@{config.CHANDLER}> {n} new CALL leads just posted — "
@@ -142,7 +154,7 @@ def main() -> int:
     state["seen"] += [f.book for f in new]
     save_state(state)
     print(f"[run] CALL posted T1={posted.get(1,0)} T2={posted.get(2,0)} · MAIL={len(mail)} · "
-          f"dropped={len(dropped)} ({', '.join(sorted({d.why for d in dropped}))[:300]}) · "
+          f"commercial={len(commercial)} · dropped={len(dropped)} ({', '.join(sorted({d.why for d in dropped}))[:300]}) · "
           f"today {calls_today}/{config.DAILY_CALL_CAP} · queued for tomorrow: {len(queue)}")
     return 0
 

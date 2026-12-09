@@ -130,9 +130,12 @@ def enrich_and_rank(leads: list[Lead]) -> list[Lead]:
                 if l.pva_owner and not names_match(l.owner, l.pva_owner):
                     l.action, l.why = "DROP", f"PVA owner changed ({l.pva_owner})"
                     continue
-                if l.assessed and l.assessed > config.COMMERCIAL_VALUE_LIMIT:
-                    l.action, l.why = "DROP", "commercial / high value"
+                if l.assessed and l.assessed >= config.COMMERCIAL_VALUE_LIMIT:
+                    l.action, l.why = "COMMERCIAL", f"assessed ${l.assessed:,}"
                     continue
+            if any(w in l.owner.upper() for w in config.COMMERCIAL_WORDS):
+                l.action, l.why = "COMMERCIAL", "commercial-type owner"
+                continue
             reasons = []
             if "BOARD" in l.work_types:
                 reasons.append("boarded/vacant")

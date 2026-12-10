@@ -19,6 +19,10 @@ on:
         description: "Only post one test card to #commercial-leads"
         type: boolean
         default: false
+      post_leads:
+        description: "JSON list of lead cards from the other feeds to post through the bot (posts only these)"
+        required: false
+        default: ''
       upgrade_cards:
         description: "Only convert old reply-in-thread cards (last 2 days) to the number-box card"
         type: boolean
@@ -28,7 +32,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: clerk-feed
+  group: ${{ (github.event_name == 'workflow_dispatch' && (inputs.post_leads != '' || inputs.upgrade_cards || inputs.test_card)) && format('side-{0}', github.run_id) || 'clerk-feed' }}
   cancel-in-progress: false
 
 jobs:
@@ -50,6 +54,7 @@ jobs:
           DRY_RUN: ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) && '1' || '0' }}
           TEST_PROBATE: ${{ github.event_name == 'workflow_dispatch' && inputs.test_probate || '' }}
           TEST_CARD: ${{ (github.event_name == 'workflow_dispatch' && inputs.test_card) && '1' || '0' }}
+          POST_LEADS: ${{ github.event_name == 'workflow_dispatch' && inputs.post_leads || '' }}
           UPGRADE_CARDS: ${{ (github.event_name == 'workflow_dispatch' && inputs.upgrade_cards) && '1' || '0' }}
           CALL_LOGGER: "1"
         run: python -u -m lead_engine.main

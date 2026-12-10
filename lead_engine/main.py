@@ -168,6 +168,35 @@ def main() -> int:
             print(f"\n=== {l.owner} -> {l.action} ({l.why})\n{probate_text(l)}")
         return 0
 
+    if os.environ.get("POST_LEADS"):
+        # leads found by the other feeds (county sites, Indiana, commissioner sales) posted through this bot
+        import re
+        items = json.loads(os.environ["POST_LEADS"])
+        allowed = {config.CH_CODE_LIENS, config.CH_LIS_PENDENS, config.CH_PROBATE, config.CH_COMMERCIAL,
+                   config.CH_MAIL, config.CH_FOLLOWUPS, getattr(config, "CH_COUNTY", "C0CQK2S4K4M")}
+        blobs: dict[str, str] = {}
+        n = 0
+        for it in items:
+            ch, text = it.get("channel"), (it.get("text") or "").strip()
+            if ch not in allowed or not text:
+                print(f"[post] skipped (channel {ch} not allowed or empty text)")
+                continue
+            if ch not in blobs:
+                blobs[ch] = slack.recent_text(ch, days=7)
+            keys = [k for k in it.get("keys", []) if k]
+            if keys and slack.already_posted(blobs[ch], *keys):
+                print(f"[post] already posted: {keys[0]}")
+                continue
+            if it.get("plain"):
+                slack.post(ch, text)
+            else:
+                slack.post(ch, it.get("fallback") or text.split("\n")[0][:150],
+                           card_blocks(text, it.get("owner") or "owner"))
+            blobs[ch] += "\n" + re.sub(r"\s+", " ", text.upper())
+            n += 1
+        print(f"[post] {n} of {len(items)} posted")
+        return 0
+
     if os.environ.get("UPGRADE_CARDS") == "1":
         n = upgrade_posted_cards([config.CH_CODE_LIENS, config.CH_LIS_PENDENS, config.CH_PROBATE, config.CH_COMMERCIAL])
         print(f"[upgrade] {n} cards converted")

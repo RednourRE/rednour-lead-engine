@@ -1,11 +1,146 @@
 {
  "call_counts": {
   "2026-12-09": 29,
-  "2026-12-10": 24
+  "2026-12-10": 25
  },
  "last_alert": {},
  "pending_ping": {},
- "queue": [],
+ "queue": [
+  {
+   "blocks": [
+    {
+     "text": {
+      "text": ":rotating_light: *New code lien \u2014 Jefferson County KY* \u00b7 recorded 12/10/2026 \u00b7 [Tier 2]\n*Property:* 1423 Longfield Ave, Louisville KY 40215\n*Owner:* BLACKMON CHARLES DAVID\n*Lien type:* Boarded / vacant + Lot cleaning \u00b7 *Filings:* 3 \u00b7 *Book/Page:* L 2976 429, L 2976 431, L 2976 433\n*PVA:* BLACKMON CHARLES DAVID \u00b7 $6,300\n*Why call:* boarded/vacant, 3 liens",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "block_id": "log_help",
+     "elements": [
+      {
+       "text": "_then pick what happened_ \u00b7 *BLACKMON CHARLES DAVID*\nType the number you called in the box, then pick what happened: the call is logged on this card with that number. Another number for the same person: type it and pick again.",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "context"
+    },
+    {
+     "block_id": "num_0",
+     "dispatch_action": false,
+     "element": {
+      "action_id": "number",
+      "placeholder": {
+       "text": "(502) 555-1234",
+       "type": "plain_text"
+      },
+      "type": "plain_text_input"
+     },
+     "label": {
+      "text": "Number you called",
+      "type": "plain_text"
+     },
+     "optional": true,
+     "type": "input"
+    },
+    {
+     "block_id": "log_controls",
+     "elements": [
+      {
+       "action_id": "log_outcome",
+       "options": [
+        {
+         "text": {
+          "text": "No Answer",
+          "type": "plain_text"
+         },
+         "value": "No Answer"
+        },
+        {
+         "text": {
+          "text": "Voicemail",
+          "type": "plain_text"
+         },
+         "value": "Voicemail"
+        },
+        {
+         "text": {
+          "text": "Wrong Number",
+          "type": "plain_text"
+         },
+         "value": "Wrong Number"
+        },
+        {
+         "text": {
+          "text": "Disconnected",
+          "type": "plain_text"
+         },
+         "value": "Disconnected"
+        },
+        {
+         "text": {
+          "text": "DNC Correct",
+          "type": "plain_text"
+         },
+         "value": "DNC Correct"
+        },
+        {
+         "text": {
+          "text": "Not Interested",
+          "type": "plain_text"
+         },
+         "value": "Not Interested"
+        },
+        {
+         "text": {
+          "text": "Callback Requested",
+          "type": "plain_text"
+         },
+         "value": "Callback Requested"
+        },
+        {
+         "text": {
+          "text": "Interested \u2013 HOT",
+          "type": "plain_text"
+         },
+         "value": "Interested \u2013 HOT"
+        },
+        {
+         "text": {
+          "text": "Appointment Set",
+          "type": "plain_text"
+         },
+         "value": "Appointment Set"
+        },
+        {
+         "text": {
+          "text": "Already Sold / Listed",
+          "type": "plain_text"
+         },
+         "value": "Already Sold / Listed"
+        }
+       ],
+       "placeholder": {
+        "text": "Pick what happened",
+        "type": "plain_text"
+       },
+       "type": "static_select"
+      }
+     ],
+     "type": "actions"
+    }
+   ],
+   "channel": "C0CQMN29C30",
+   "keys": [
+    "L 2976 429",
+    "L 2976 431",
+    "L 2976 433",
+    "1423 LONGFIELD AVE"
+   ],
+   "owner": "BLACKMON CHARLES DAVID",
+   "text": "New code lien: 1423 Longfield Ave (BOARD+CLEAN)"
+  }
+ ],
  "seen": [
   "L 2975 368",
   "L 2975 758",
@@ -274,6 +409,16 @@
   "L 2976 392",
   "L 2976 386",
   "L 2976 395",
-  "L 2976 400"
+  "L 2976 400",
+  "L 2976 429",
+  "L 2976 431",
+  "L 2976 433",
+  "L 2976 426",
+  "L 2976 417",
+  "L 2976 423",
+  "L 2976 414",
+  "L 2976 411",
+  "L 2976 420",
+  "L 2976 408"
  ]
 }

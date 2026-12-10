@@ -89,18 +89,16 @@ def upgrade_posted_cards(channels) -> int:
                 continue
             if "Not called yet" not in json.dumps(blocks):
                 continue
-            text = blocks[0].get("text", {}).get("text", "")
-            text = re.sub(r"\n?_Not called yet[^\n]*_?$", "", text).rstrip()
+            text = blocks[0].get("text", {}).get("text", "") if blocks[0].get("type") == "section" else ""
+            text = text or m.get("text", "")
+            text = re.sub(r"\n?_?Not called yet.*$", "", text, flags=re.S).rstrip()
             mo = re.search(r"\*Owner:\*\s*([^·\n*]+)", text)
             new = card_blocks(text, mo.group(1).strip() if mo else "owner")
             res = slack._call("chat.update", channel=ch, ts=m["ts"], text=m.get("text", ""), blocks=json.dumps(new))
             done += 1 if res.get("ok") else 0
             print(f"[upgrade] {ch} {m['ts']} -> {res.get('ok')} {res.get('error', '')} "
                   f"{res.get('response_metadata', '')}")
-            if not res.get("ok") and done == 0:
-                print("[upgrade] old blocks:", json.dumps(blocks)[:1500])
-                print("[upgrade] new blocks:", json.dumps(new)[:1500])
-                return 0
+
     return done
 
 

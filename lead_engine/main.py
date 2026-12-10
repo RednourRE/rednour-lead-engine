@@ -95,7 +95,12 @@ def upgrade_posted_cards(channels) -> int:
             new = card_blocks(text, mo.group(1).strip() if mo else "owner")
             res = slack._call("chat.update", channel=ch, ts=m["ts"], text=m.get("text", ""), blocks=json.dumps(new))
             done += 1 if res.get("ok") else 0
-            print(f"[upgrade] {ch} {m['ts']} -> {res.get('ok')} {res.get('error', '')}")
+            print(f"[upgrade] {ch} {m['ts']} -> {res.get('ok')} {res.get('error', '')} "
+                  f"{res.get('response_metadata', '')}")
+            if not res.get("ok") and done == 0:
+                print("[upgrade] old blocks:", json.dumps(blocks)[:1500])
+                print("[upgrade] new blocks:", json.dumps(new)[:1500])
+                return 0
     return done
 
 

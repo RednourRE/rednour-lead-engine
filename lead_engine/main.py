@@ -61,6 +61,44 @@ def card_blocks(text: str, name: str) -> list:
     return blocks
 
 
+def refresh_blocks(blocks, owner=None):
+    """Rebuild an older stored card (reply-in-thread style) into the current number-box + outcome card."""
+    if not config.CALL_LOGGER or not blocks or any(b.get("block_id") == "log_controls" for b in blocks):
+        return blocks
+    text = blocks[0].get("text", {}).get("text", "")
+    if not owner:
+        import re
+        m = re.search(r"\*Owner:\*\s*([^·\n*]+)", text)
+        owner = m.group(1).strip() if m else "owner"
+    return card_blocks(text, owner)
+
+
+def upgrade_posted_cards(channels) -> int:
+    """Convert today's bot cards still in the old reply-in-thread format to the number-box card."""
+    import re
+    done = 0
+    me = slack._call("auth.test").get("user_id")
+    oldest = (datetime.now(ZoneInfo(config.TIMEZONE)) - timedelta(days=2)).timestamp()
+    for ch in channels:
+        r = slack._call("conversations.history", channel=ch, oldest=str(oldest), limit=200)
+        for m in r.get("messages", []):
+            blocks = m.get("blocks") or []
+            if m.get("user") != me or not blocks:
+                continue
+            if any(b.get("block_id") == "log_controls" for b in blocks):
+                continue
+            if "Not called yet" not in json.dumps(blocks):
+                continue
+            text = blocks[0].get("text", {}).get("text", "")
+            text = re.sub(r"\n?_Not called yet[^\n]*_?$", "", text).rstrip()
+            mo = re.search(r"\*Owner:\*\s*([^·\n*]+)", text)
+            new = card_blocks(text, mo.group(1).strip() if mo else "owner")
+            res = slack._call("chat.update", channel=ch, ts=m["ts"], text=m.get("text", ""), blocks=json.dumps(new))
+            done += 1 if res.get("ok") else 0
+            print(f"[upgrade] {ch} {m['ts']} -> {res.get('ok')} {res.get('error', '')}")
+    return done
+
+
 def _pva(l: Lead) -> str:
     if l.assessed:
         return f"{l.pva_owner or 'owner n/a'} · ${l.assessed:,}"
@@ -127,6 +165,11 @@ def main() -> int:
             print(f"\n=== {l.owner} -> {l.action} ({l.why})\n{probate_text(l)}")
         return 0
 
+    if os.environ.get("UPGRADE_CARDS") == "1":
+        n = upgrade_posted_cards([config.CH_CODE_LIENS, config.CH_LIS_PENDENS, config.CH_PROBATE, config.CH_COMMERCIAL])
+        print(f"[upgrade] {n} cards converted")
+        return 0
+
     if os.environ.get("TEST_CARD") == "1":
         text = (":rotating_light: *TEST card — call logger check* · not a real lead\n"
                 "*Owner:* TEST OWNER\n_Type any 10-digit number, pick an outcome, and the call should log below._")
@@ -174,12 +217,13 @@ def main() -> int:
     per_channel: dict[str, int] = {}
 
     # Tier 2 leads held over from earlier days go first, while there's room under today's cap
+    # (held until 8 AM so they post with Chandler's ping, and always in the current card format)
     queue = state.setdefault("queue", [])
-    while queue and calls_today < config.DAILY_CALL_CAP:
+    while queue and not quiet and calls_today < config.DAILY_CALL_CAP:
         item = queue.pop(0)
         if slack.already_posted(all_blob, *item["keys"]):
             continue
-        slack.post(item["channel"], item["text"], item.get("blocks"))
+        slack.post(item["channel"], item["text"], refresh_blocks(item.get("blocks"), item.get("owner")))
         calls_today += 1
         posted[2] = posted.get(2, 0) + 1
         per_channel[item["channel"]] = per_channel.get(item["channel"], 0) + 1
@@ -189,7 +233,8 @@ def main() -> int:
             continue
         ch, text, blocks = card(l)
         if l.tier != 1 and calls_today >= config.DAILY_CALL_CAP:
-            queue.append({"channel": ch, "text": text, "blocks": blocks, "keys": [*l.books, l.address]})
+            queue.append({"channel": ch, "text": text, "blocks": blocks, "owner": l.owner,
+                          "keys": [*l.books, l.address]})
             continue
         slack.post(ch, text, blocks)
         calls_today += 1
@@ -216,10 +261,18 @@ def main() -> int:
     if commercial and not quiet:
         slack.post(config.CH_COMMERCIAL, f":office: <@{config.GARRETT}> {len(commercial)} new commercial lead(s) to list or buy.")
 
-    if not quiet:
+    # overnight posts go out without a ping; the first run at/after 8 AM pings Chandler for them
+    pending = state.setdefault("pending_ping", {})
+    if quiet:
         for ch, n in per_channel.items():
-            slack.post(ch, f":rotating_light: <@{config.CHANDLER}> {n} new CALL leads just posted — "
+            pending[ch] = pending.get(ch, 0) + n
+    else:
+        for ch in set(per_channel) | set(pending):
+            n, over = per_channel.get(ch, 0), pending.get(ch, 0)
+            what = " + ".join(x for x in (f"{n} new" if n else "", f"{over} from overnight" if over else "") if x)
+            slack.post(ch, f":rotating_light: <@{config.CHANDLER}> {what} CALL leads in this channel — "
                            f"call within the hour. Today: {calls_today} of {config.DAILY_CALL_CAP}.")
+        state["pending_ping"] = {}
 
     state["call_counts"][day_key] = calls_today
     state["seen"] += [f.book for f in new]

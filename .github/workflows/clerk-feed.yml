@@ -19,6 +19,10 @@ on:
         description: "Only post one test card to #commercial-leads"
         type: boolean
         default: false
+      upgrade_cards:
+        description: "Only convert old reply-in-thread cards (last 2 days) to the number-box card"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -46,6 +50,7 @@ jobs:
           DRY_RUN: ${{ (github.event_name == 'workflow_dispatch' && inputs.dry_run) && '1' || '0' }}
           TEST_PROBATE: ${{ github.event_name == 'workflow_dispatch' && inputs.test_probate || '' }}
           TEST_CARD: ${{ (github.event_name == 'workflow_dispatch' && inputs.test_card) && '1' || '0' }}
+          UPGRADE_CARDS: ${{ (github.event_name == 'workflow_dispatch' && inputs.upgrade_cards) && '1' || '0' }}
           CALL_LOGGER: "1"
         run: python -u -m lead_engine.main
       - name: Save dedupe state

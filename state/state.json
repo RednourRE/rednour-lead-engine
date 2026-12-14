@@ -5,11 +5,936 @@
   "2026-12-11": 11,
   "2026-12-12": 0,
   "2026-12-13": 0,
-  "2026-12-14": 2
+  "2026-12-14": 25
  },
  "last_alert": {},
  "pending_ping": {},
- "queue": [],
+ "queue": [
+  {
+   "blocks": [
+    {
+     "text": {
+      "text": ":rotating_light: *New code lien \u2014 Jefferson County KY* \u00b7 recorded 12/14/2026 \u00b7 [Tier 2]\n*Property:* 2602 Legene Dr, Louisville KY 40216\n*Owner:* MADDOX HOME LLC\n*Lien type:* Code fine lien \u00b7 *Filings:* 1 \u00b7 *Book/Page:* L 2976 864\n*PVA:* MADDOX HOME LLC \u00b7 $174,590\n*Why call:* investor/entity owner with unpaid fine",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "block_id": "log_help",
+     "elements": [
+      {
+       "text": "_then pick what happened_ \u00b7 *MADDOX HOME LLC*\nType the number you called in the box, then pick what happened: the call is logged on this card with that number. Another number for the same person: type it and pick again.",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "context"
+    },
+    {
+     "block_id": "num_0",
+     "dispatch_action": false,
+     "element": {
+      "action_id": "number",
+      "placeholder": {
+       "text": "(502) 555-1234",
+       "type": "plain_text"
+      },
+      "type": "plain_text_input"
+     },
+     "label": {
+      "text": "Number you called",
+      "type": "plain_text"
+     },
+     "optional": true,
+     "type": "input"
+    },
+    {
+     "block_id": "log_controls",
+     "elements": [
+      {
+       "action_id": "log_outcome",
+       "options": [
+        {
+         "text": {
+          "text": "No Answer",
+          "type": "plain_text"
+         },
+         "value": "No Answer"
+        },
+        {
+         "text": {
+          "text": "Voicemail",
+          "type": "plain_text"
+         },
+         "value": "Voicemail"
+        },
+        {
+         "text": {
+          "text": "Wrong Number",
+          "type": "plain_text"
+         },
+         "value": "Wrong Number"
+        },
+        {
+         "text": {
+          "text": "Disconnected",
+          "type": "plain_text"
+         },
+         "value": "Disconnected"
+        },
+        {
+         "text": {
+          "text": "DNC Correct",
+          "type": "plain_text"
+         },
+         "value": "DNC Correct"
+        },
+        {
+         "text": {
+          "text": "Not Interested",
+          "type": "plain_text"
+         },
+         "value": "Not Interested"
+        },
+        {
+         "text": {
+          "text": "Callback Requested",
+          "type": "plain_text"
+         },
+         "value": "Callback Requested"
+        },
+        {
+         "text": {
+          "text": "Interested \u2013 HOT",
+          "type": "plain_text"
+         },
+         "value": "Interested \u2013 HOT"
+        },
+        {
+         "text": {
+          "text": "Appointment Set",
+          "type": "plain_text"
+         },
+         "value": "Appointment Set"
+        },
+        {
+         "text": {
+          "text": "Already Sold / Listed",
+          "type": "plain_text"
+         },
+         "value": "Already Sold / Listed"
+        }
+       ],
+       "placeholder": {
+        "text": "Pick what happened",
+        "type": "plain_text"
+       },
+       "type": "static_select"
+      }
+     ],
+     "type": "actions"
+    }
+   ],
+   "channel": "C0CQMN29C30",
+   "keys": [
+    "L 2976 864",
+    "2602 LEGENE DR"
+   ],
+   "owner": "MADDOX HOME LLC",
+   "text": "New code lien: 2602 Legene Dr (LIEN)"
+  },
+  {
+   "blocks": [
+    {
+     "text": {
+      "text": ":rotating_light: *New code lien \u2014 Jefferson County KY* \u00b7 recorded 12/14/2026 \u00b7 [Tier 2]\n*Property:* 1202 Sale Ave, Louisville KY 40215\n*Owner:* NZABARINDA ESTATE INVEST LLC\n*Lien type:* Code fine lien \u00b7 *Filings:* 1 \u00b7 *Book/Page:* L 2976 902\n*PVA:* NZABARINDA ESTATE INVEST LLC \u00b7 $130,000\n*Why call:* investor/entity owner with unpaid fine",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "block_id": "log_help",
+     "elements": [
+      {
+       "text": "_then pick what happened_ \u00b7 *NZABARINDA ESTATE INVEST LLC*\nType the number you called in the box, then pick what happened: the call is logged on this card with that number. Another number for the same person: type it and pick again.",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "context"
+    },
+    {
+     "block_id": "num_0",
+     "dispatch_action": false,
+     "element": {
+      "action_id": "number",
+      "placeholder": {
+       "text": "(502) 555-1234",
+       "type": "plain_text"
+      },
+      "type": "plain_text_input"
+     },
+     "label": {
+      "text": "Number you called",
+      "type": "plain_text"
+     },
+     "optional": true,
+     "type": "input"
+    },
+    {
+     "block_id": "log_controls",
+     "elements": [
+      {
+       "action_id": "log_outcome",
+       "options": [
+        {
+         "text": {
+          "text": "No Answer",
+          "type": "plain_text"
+         },
+         "value": "No Answer"
+        },
+        {
+         "text": {
+          "text": "Voicemail",
+          "type": "plain_text"
+         },
+         "value": "Voicemail"
+        },
+        {
+         "text": {
+          "text": "Wrong Number",
+          "type": "plain_text"
+         },
+         "value": "Wrong Number"
+        },
+        {
+         "text": {
+          "text": "Disconnected",
+          "type": "plain_text"
+         },
+         "value": "Disconnected"
+        },
+        {
+         "text": {
+          "text": "DNC Correct",
+          "type": "plain_text"
+         },
+         "value": "DNC Correct"
+        },
+        {
+         "text": {
+          "text": "Not Interested",
+          "type": "plain_text"
+         },
+         "value": "Not Interested"
+        },
+        {
+         "text": {
+          "text": "Callback Requested",
+          "type": "plain_text"
+         },
+         "value": "Callback Requested"
+        },
+        {
+         "text": {
+          "text": "Interested \u2013 HOT",
+          "type": "plain_text"
+         },
+         "value": "Interested \u2013 HOT"
+        },
+        {
+         "text": {
+          "text": "Appointment Set",
+          "type": "plain_text"
+         },
+         "value": "Appointment Set"
+        },
+        {
+         "text": {
+          "text": "Already Sold / Listed",
+          "type": "plain_text"
+         },
+         "value": "Already Sold / Listed"
+        }
+       ],
+       "placeholder": {
+        "text": "Pick what happened",
+        "type": "plain_text"
+       },
+       "type": "static_select"
+      }
+     ],
+     "type": "actions"
+    }
+   ],
+   "channel": "C0CQMN29C30",
+   "keys": [
+    "L 2976 902",
+    "1202 SALE AVE"
+   ],
+   "owner": "NZABARINDA ESTATE INVEST LLC",
+   "text": "New code lien: 1202 Sale Ave (LIEN)"
+  },
+  {
+   "blocks": [
+    {
+     "text": {
+      "text": ":rotating_light: *New code lien \u2014 Jefferson County KY* \u00b7 recorded 12/14/2026 \u00b7 [Tier 2]\n*Property:* 1907 Auburn Dr, Louisville KY 40216\n*Owner:* CARAVAN OASIS LLC\n*Lien type:* Code fine lien \u00b7 *Filings:* 1 \u00b7 *Book/Page:* L 2976 836\n*PVA:* CARAVAN OASIS LLC \u00b7 $108,540\n*Why call:* investor/entity owner with unpaid fine",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "block_id": "log_help",
+     "elements": [
+      {
+       "text": "_then pick what happened_ \u00b7 *CARAVAN OASIS LLC*\nType the number you called in the box, then pick what happened: the call is logged on this card with that number. Another number for the same person: type it and pick again.",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "context"
+    },
+    {
+     "block_id": "num_0",
+     "dispatch_action": false,
+     "element": {
+      "action_id": "number",
+      "placeholder": {
+       "text": "(502) 555-1234",
+       "type": "plain_text"
+      },
+      "type": "plain_text_input"
+     },
+     "label": {
+      "text": "Number you called",
+      "type": "plain_text"
+     },
+     "optional": true,
+     "type": "input"
+    },
+    {
+     "block_id": "log_controls",
+     "elements": [
+      {
+       "action_id": "log_outcome",
+       "options": [
+        {
+         "text": {
+          "text": "No Answer",
+          "type": "plain_text"
+         },
+         "value": "No Answer"
+        },
+        {
+         "text": {
+          "text": "Voicemail",
+          "type": "plain_text"
+         },
+         "value": "Voicemail"
+        },
+        {
+         "text": {
+          "text": "Wrong Number",
+          "type": "plain_text"
+         },
+         "value": "Wrong Number"
+        },
+        {
+         "text": {
+          "text": "Disconnected",
+          "type": "plain_text"
+         },
+         "value": "Disconnected"
+        },
+        {
+         "text": {
+          "text": "DNC Correct",
+          "type": "plain_text"
+         },
+         "value": "DNC Correct"
+        },
+        {
+         "text": {
+          "text": "Not Interested",
+          "type": "plain_text"
+         },
+         "value": "Not Interested"
+        },
+        {
+         "text": {
+          "text": "Callback Requested",
+          "type": "plain_text"
+         },
+         "value": "Callback Requested"
+        },
+        {
+         "text": {
+          "text": "Interested \u2013 HOT",
+          "type": "plain_text"
+         },
+         "value": "Interested \u2013 HOT"
+        },
+        {
+         "text": {
+          "text": "Appointment Set",
+          "type": "plain_text"
+         },
+         "value": "Appointment Set"
+        },
+        {
+         "text": {
+          "text": "Already Sold / Listed",
+          "type": "plain_text"
+         },
+         "value": "Already Sold / Listed"
+        }
+       ],
+       "placeholder": {
+        "text": "Pick what happened",
+        "type": "plain_text"
+       },
+       "type": "static_select"
+      }
+     ],
+     "type": "actions"
+    }
+   ],
+   "channel": "C0CQMN29C30",
+   "keys": [
+    "L 2976 836",
+    "1907 AUBURN DR"
+   ],
+   "owner": "CARAVAN OASIS LLC",
+   "text": "New code lien: 1907 Auburn Dr (LIEN)"
+  },
+  {
+   "blocks": [
+    {
+     "text": {
+      "text": ":rotating_light: *New code lien \u2014 Jefferson County KY* \u00b7 recorded 12/14/2026 \u00b7 [Tier 2]\n*Property:* 4206 Lees Ln, Louisville KY 40216\n*Owner:* MWGREO LLC\n*Lien type:* Code fine lien \u00b7 *Filings:* 1 \u00b7 *Book/Page:* L 2977 101\n*PVA:* MWGREO LLC \u00b7 $77,030\n*Why call:* investor/entity owner with unpaid fine",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "block_id": "log_help",
+     "elements": [
+      {
+       "text": "_then pick what happened_ \u00b7 *MWGREO LLC*\nType the number you called in the box, then pick what happened: the call is logged on this card with that number. Another number for the same person: type it and pick again.",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "context"
+    },
+    {
+     "block_id": "num_0",
+     "dispatch_action": false,
+     "element": {
+      "action_id": "number",
+      "placeholder": {
+       "text": "(502) 555-1234",
+       "type": "plain_text"
+      },
+      "type": "plain_text_input"
+     },
+     "label": {
+      "text": "Number you called",
+      "type": "plain_text"
+     },
+     "optional": true,
+     "type": "input"
+    },
+    {
+     "block_id": "log_controls",
+     "elements": [
+      {
+       "action_id": "log_outcome",
+       "options": [
+        {
+         "text": {
+          "text": "No Answer",
+          "type": "plain_text"
+         },
+         "value": "No Answer"
+        },
+        {
+         "text": {
+          "text": "Voicemail",
+          "type": "plain_text"
+         },
+         "value": "Voicemail"
+        },
+        {
+         "text": {
+          "text": "Wrong Number",
+          "type": "plain_text"
+         },
+         "value": "Wrong Number"
+        },
+        {
+         "text": {
+          "text": "Disconnected",
+          "type": "plain_text"
+         },
+         "value": "Disconnected"
+        },
+        {
+         "text": {
+          "text": "DNC Correct",
+          "type": "plain_text"
+         },
+         "value": "DNC Correct"
+        },
+        {
+         "text": {
+          "text": "Not Interested",
+          "type": "plain_text"
+         },
+         "value": "Not Interested"
+        },
+        {
+         "text": {
+          "text": "Callback Requested",
+          "type": "plain_text"
+         },
+         "value": "Callback Requested"
+        },
+        {
+         "text": {
+          "text": "Interested \u2013 HOT",
+          "type": "plain_text"
+         },
+         "value": "Interested \u2013 HOT"
+        },
+        {
+         "text": {
+          "text": "Appointment Set",
+          "type": "plain_text"
+         },
+         "value": "Appointment Set"
+        },
+        {
+         "text": {
+          "text": "Already Sold / Listed",
+          "type": "plain_text"
+         },
+         "value": "Already Sold / Listed"
+        }
+       ],
+       "placeholder": {
+        "text": "Pick what happened",
+        "type": "plain_text"
+       },
+       "type": "static_select"
+      }
+     ],
+     "type": "actions"
+    }
+   ],
+   "channel": "C0CQMN29C30",
+   "keys": [
+    "L 2977 101",
+    "4206 LEES LN"
+   ],
+   "owner": "MWGREO LLC",
+   "text": "New code lien: 4206 Lees Ln (LIEN)"
+  },
+  {
+   "blocks": [
+    {
+     "text": {
+      "text": ":rotating_light: *New code lien \u2014 Jefferson County KY* \u00b7 recorded 12/14/2026 \u00b7 [Tier 2]\n*Property:* 1021 Louis Coleman Jr Dr, Louisville KY \n*Owner:* JR JAMES LLC\n*Lien type:* Code fine lien \u00b7 *Filings:* 1 \u00b7 *Book/Page:* L 2976 872\n*PVA:* JR JAMES LLC \u00b7 $46,800\n*Why call:* investor/entity owner with unpaid fine",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "block_id": "log_help",
+     "elements": [
+      {
+       "text": "_then pick what happened_ \u00b7 *JR JAMES LLC*\nType the number you called in the box, then pick what happened: the call is logged on this card with that number. Another number for the same person: type it and pick again.",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "context"
+    },
+    {
+     "block_id": "num_0",
+     "dispatch_action": false,
+     "element": {
+      "action_id": "number",
+      "placeholder": {
+       "text": "(502) 555-1234",
+       "type": "plain_text"
+      },
+      "type": "plain_text_input"
+     },
+     "label": {
+      "text": "Number you called",
+      "type": "plain_text"
+     },
+     "optional": true,
+     "type": "input"
+    },
+    {
+     "block_id": "log_controls",
+     "elements": [
+      {
+       "action_id": "log_outcome",
+       "options": [
+        {
+         "text": {
+          "text": "No Answer",
+          "type": "plain_text"
+         },
+         "value": "No Answer"
+        },
+        {
+         "text": {
+          "text": "Voicemail",
+          "type": "plain_text"
+         },
+         "value": "Voicemail"
+        },
+        {
+         "text": {
+          "text": "Wrong Number",
+          "type": "plain_text"
+         },
+         "value": "Wrong Number"
+        },
+        {
+         "text": {
+          "text": "Disconnected",
+          "type": "plain_text"
+         },
+         "value": "Disconnected"
+        },
+        {
+         "text": {
+          "text": "DNC Correct",
+          "type": "plain_text"
+         },
+         "value": "DNC Correct"
+        },
+        {
+         "text": {
+          "text": "Not Interested",
+          "type": "plain_text"
+         },
+         "value": "Not Interested"
+        },
+        {
+         "text": {
+          "text": "Callback Requested",
+          "type": "plain_text"
+         },
+         "value": "Callback Requested"
+        },
+        {
+         "text": {
+          "text": "Interested \u2013 HOT",
+          "type": "plain_text"
+         },
+         "value": "Interested \u2013 HOT"
+        },
+        {
+         "text": {
+          "text": "Appointment Set",
+          "type": "plain_text"
+         },
+         "value": "Appointment Set"
+        },
+        {
+         "text": {
+          "text": "Already Sold / Listed",
+          "type": "plain_text"
+         },
+         "value": "Already Sold / Listed"
+        }
+       ],
+       "placeholder": {
+        "text": "Pick what happened",
+        "type": "plain_text"
+       },
+       "type": "static_select"
+      }
+     ],
+     "type": "actions"
+    }
+   ],
+   "channel": "C0CQMN29C30",
+   "keys": [
+    "L 2976 872",
+    "1021 LOUIS COLEMAN JR DR"
+   ],
+   "owner": "JR JAMES LLC",
+   "text": "New code lien: 1021 Louis Coleman Jr Dr (LIEN)"
+  },
+  {
+   "blocks": [
+    {
+     "text": {
+      "text": ":rotating_light: *New code lien \u2014 Jefferson County KY* \u00b7 recorded 12/14/2026 \u00b7 [Tier 2]\n*Property:* 112 Dr W J Hodge St, Louisville KY 40203\n*Owner:* INTELECOM INVESTMENTS LLC\n*Lien type:* Code fine lien \u00b7 *Filings:* 1 \u00b7 *Book/Page:* L 2977 55\n*PVA:* INTELECOM INVESTMENTS LLC \u00b7 $26,550\n*Why call:* investor/entity owner with unpaid fine",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "block_id": "log_help",
+     "elements": [
+      {
+       "text": "_then pick what happened_ \u00b7 *INTELECOM INVESTMENTS LLC*\nType the number you called in the box, then pick what happened: the call is logged on this card with that number. Another number for the same person: type it and pick again.",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "context"
+    },
+    {
+     "block_id": "num_0",
+     "dispatch_action": false,
+     "element": {
+      "action_id": "number",
+      "placeholder": {
+       "text": "(502) 555-1234",
+       "type": "plain_text"
+      },
+      "type": "plain_text_input"
+     },
+     "label": {
+      "text": "Number you called",
+      "type": "plain_text"
+     },
+     "optional": true,
+     "type": "input"
+    },
+    {
+     "block_id": "log_controls",
+     "elements": [
+      {
+       "action_id": "log_outcome",
+       "options": [
+        {
+         "text": {
+          "text": "No Answer",
+          "type": "plain_text"
+         },
+         "value": "No Answer"
+        },
+        {
+         "text": {
+          "text": "Voicemail",
+          "type": "plain_text"
+         },
+         "value": "Voicemail"
+        },
+        {
+         "text": {
+          "text": "Wrong Number",
+          "type": "plain_text"
+         },
+         "value": "Wrong Number"
+        },
+        {
+         "text": {
+          "text": "Disconnected",
+          "type": "plain_text"
+         },
+         "value": "Disconnected"
+        },
+        {
+         "text": {
+          "text": "DNC Correct",
+          "type": "plain_text"
+         },
+         "value": "DNC Correct"
+        },
+        {
+         "text": {
+          "text": "Not Interested",
+          "type": "plain_text"
+         },
+         "value": "Not Interested"
+        },
+        {
+         "text": {
+          "text": "Callback Requested",
+          "type": "plain_text"
+         },
+         "value": "Callback Requested"
+        },
+        {
+         "text": {
+          "text": "Interested \u2013 HOT",
+          "type": "plain_text"
+         },
+         "value": "Interested \u2013 HOT"
+        },
+        {
+         "text": {
+          "text": "Appointment Set",
+          "type": "plain_text"
+         },
+         "value": "Appointment Set"
+        },
+        {
+         "text": {
+          "text": "Already Sold / Listed",
+          "type": "plain_text"
+         },
+         "value": "Already Sold / Listed"
+        }
+       ],
+       "placeholder": {
+        "text": "Pick what happened",
+        "type": "plain_text"
+       },
+       "type": "static_select"
+      }
+     ],
+     "type": "actions"
+    }
+   ],
+   "channel": "C0CQMN29C30",
+   "keys": [
+    "L 2977 55",
+    "112 DR W J HODGE ST"
+   ],
+   "owner": "INTELECOM INVESTMENTS LLC",
+   "text": "New code lien: 112 Dr W J Hodge St (LIEN)"
+  },
+  {
+   "blocks": [
+    {
+     "text": {
+      "text": ":rotating_light: *New will / estate \u2014 Jefferson County KY* \u00b7 recorded 12/14/2026 \u00b7 [Tier 2]\n*Decedent (clerk index):* WEAKLEY MARLENE \u00b7 *Book/Page:* W 880 490\n*Property:* not found on PVA\n*Indexed grantees (clerk):* none indexed\n*Personal representative:* appointment not verified \u2014 check kypublicnotice.com (Jefferson fiduciary notices) and the District Court probate file\n:mag: *RESEARCH:* no Jefferson parcel under this exact name on PVA \u2014 may be deeded already, titled to a spouse/trust, spelled differently, or outside Jefferson",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "block_id": "log_help",
+     "elements": [
+      {
+       "text": "_then pick what happened_ \u00b7 *WEAKLEY MARLENE*\nType the number you called in the box, then pick what happened: the call is logged on this card with that number. Another number for the same person: type it and pick again.",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "context"
+    },
+    {
+     "block_id": "num_0",
+     "dispatch_action": false,
+     "element": {
+      "action_id": "number",
+      "placeholder": {
+       "text": "(502) 555-1234",
+       "type": "plain_text"
+      },
+      "type": "plain_text_input"
+     },
+     "label": {
+      "text": "Number you called",
+      "type": "plain_text"
+     },
+     "optional": true,
+     "type": "input"
+    },
+    {
+     "block_id": "log_controls",
+     "elements": [
+      {
+       "action_id": "log_outcome",
+       "options": [
+        {
+         "text": {
+          "text": "No Answer",
+          "type": "plain_text"
+         },
+         "value": "No Answer"
+        },
+        {
+         "text": {
+          "text": "Voicemail",
+          "type": "plain_text"
+         },
+         "value": "Voicemail"
+        },
+        {
+         "text": {
+          "text": "Wrong Number",
+          "type": "plain_text"
+         },
+         "value": "Wrong Number"
+        },
+        {
+         "text": {
+          "text": "Disconnected",
+          "type": "plain_text"
+         },
+         "value": "Disconnected"
+        },
+        {
+         "text": {
+          "text": "DNC Correct",
+          "type": "plain_text"
+         },
+         "value": "DNC Correct"
+        },
+        {
+         "text": {
+          "text": "Not Interested",
+          "type": "plain_text"
+         },
+         "value": "Not Interested"
+        },
+        {
+         "text": {
+          "text": "Callback Requested",
+          "type": "plain_text"
+         },
+         "value": "Callback Requested"
+        },
+        {
+         "text": {
+          "text": "Interested \u2013 HOT",
+          "type": "plain_text"
+         },
+         "value": "Interested \u2013 HOT"
+        },
+        {
+         "text": {
+          "text": "Appointment Set",
+          "type": "plain_text"
+         },
+         "value": "Appointment Set"
+        },
+        {
+         "text": {
+          "text": "Already Sold / Listed",
+          "type": "plain_text"
+         },
+         "value": "Already Sold / Listed"
+        }
+       ],
+       "placeholder": {
+        "text": "Pick what happened",
+        "type": "plain_text"
+       },
+       "type": "static_select"
+      }
+     ],
+     "type": "actions"
+    }
+   ],
+   "channel": "C0CFMUGPWD7",
+   "keys": [
+    "W 880 490",
+    ""
+   ],
+   "owner": "WEAKLEY MARLENE",
+   "text": "New will/estate: WEAKLEY MARLENE"
+  }
+ ],
  "seen": [
   "L 2975 368",
   "L 2975 758",
@@ -360,6 +1285,185 @@
   "L 2976 692",
   "L 2976 686",
   "L 2976 698",
-  "L 2976 690"
+  "L 2976 690",
+  "L 2977 125",
+  "L 2976 868",
+  "L 2977 59",
+  "L 2977 111",
+  "L 2976 870",
+  "L 2977 113",
+  "L 2976 930",
+  "L 2977 81",
+  "L 2976 850",
+  "L 2977 155",
+  "L 2976 882",
+  "L 2977 1",
+  "L 2976 992",
+  "L 2976 826",
+  "L 2977 17",
+  "L 2977 119",
+  "L 2976 836",
+  "L 2977 103",
+  "L 2976 980",
+  "L 2977 123",
+  "L 2976 944",
+  "L 2976 854",
+  "L 2977 9",
+  "L 2977 149",
+  "L 2977 93",
+  "L 2976 844",
+  "L 2977 163",
+  "L 2977 133",
+  "L 2977 107",
+  "L 2976 990",
+  "L 2977 73",
+  "L 2977 15",
+  "L 2976 994",
+  "L 2976 968",
+  "L 2977 165",
+  "L 2976 894",
+  "L 2977 85",
+  "L 2977 109",
+  "L 2976 940",
+  "L 2977 43",
+  "L 2976 978",
+  "L 2976 828",
+  "L 2977 137",
+  "L 2977 139",
+  "L 2976 820",
+  "L 2976 838",
+  "L 2977 11",
+  "L 2976 846",
+  "L 2977 61",
+  "L 2976 896",
+  "L 2977 13",
+  "L 2977 117",
+  "L 2976 830",
+  "L 2976 832",
+  "L 2976 876",
+  "L 2977 45",
+  "L 2976 858",
+  "L 2977 89",
+  "L 2976 878",
+  "L 2976 958",
+  "L 2977 55",
+  "L 2976 884",
+  "L 2976 948",
+  "L 2976 966",
+  "L 2976 834",
+  "L 2977 7",
+  "L 2977 159",
+  "L 2976 976",
+  "L 2976 960",
+  "L 2976 872",
+  "L 2976 954",
+  "L 2976 972",
+  "L 2976 974",
+  "L 2977 57",
+  "L 2976 900",
+  "L 2976 840",
+  "L 2976 950",
+  "L 2977 115",
+  "L 2976 988",
+  "L 2977 83",
+  "L 2977 141",
+  "L 2977 143",
+  "L 2976 860",
+  "L 2976 866",
+  "L 2976 888",
+  "L 2976 906",
+  "L 2977 47",
+  "L 2976 864",
+  "L 2977 51",
+  "L 2977 99",
+  "L 2976 890",
+  "L 2976 904",
+  "L 2976 910",
+  "L 2977 151",
+  "L 2977 95",
+  "L 2976 934",
+  "L 2976 938",
+  "L 2976 928",
+  "L 2977 53",
+  "L 2976 856",
+  "L 2977 157",
+  "L 2976 936",
+  "L 2977 63",
+  "L 2977 65",
+  "L 2976 998",
+  "L 2977 77",
+  "L 2976 996",
+  "L 2977 87",
+  "L 2977 101",
+  "L 2976 902",
+  "L 2976 842",
+  "L 2976 962",
+  "L 2977 129",
+  "L 2976 932",
+  "L 2977 69",
+  "L 2976 986",
+  "L 2977 97",
+  "L 2976 862",
+  "L 2976 982",
+  "L 2977 91",
+  "L 2977 167",
+  "L 2977 27",
+  "L 2976 970",
+  "L 2977 23",
+  "L 2976 946",
+  "L 2977 161",
+  "L 2976 942",
+  "L 2976 824",
+  "L 2977 135",
+  "L 2977 71",
+  "L 2976 818",
+  "L 2977 79",
+  "L 2977 105",
+  "L 2977 49",
+  "L 2977 25",
+  "L 2976 880",
+  "L 2977 5",
+  "L 2977 121",
+  "L 2976 964",
+  "L 2977 41",
+  "L 2976 848",
+  "L 2976 812",
+  "L 2976 814",
+  "L 2976 816",
+  "L 2976 822",
+  "L 2976 898",
+  "L 2976 908",
+  "L 2976 912",
+  "L 2976 914",
+  "L 2976 916",
+  "L 2976 918",
+  "L 2976 920",
+  "L 2976 922",
+  "L 2976 926",
+  "L 2976 924",
+  "L 2977 19",
+  "L 2976 852",
+  "L 2977 31",
+  "L 2976 886",
+  "L 2977 3",
+  "L 2976 956",
+  "L 2977 153",
+  "L 2976 874",
+  "L 2977 21",
+  "L 2976 952",
+  "L 2977 127",
+  "L 2976 984",
+  "L 2977 67",
+  "L 2977 75",
+  "L 2977 29",
+  "L 2977 33",
+  "L 2977 35",
+  "L 2977 37",
+  "L 2977 39",
+  "L 2977 131",
+  "L 2977 145",
+  "L 2977 147",
+  "L 2976 892",
+  "W 880 490"
  ]
 }

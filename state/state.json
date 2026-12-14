@@ -5,7 +5,7 @@
   "2026-12-11": 11,
   "2026-12-12": 0,
   "2026-12-13": 0,
-  "2026-12-14": 35
+  "2026-12-14": 37
  },
  "last_alert": {},
  "pending_ping": {},
@@ -1725,6 +1725,138 @@
    ],
    "owner": "MUENINGHOFF ROSE ANN",
    "text": "New will/estate: MUENINGHOFF ROSE ANN"
+  },
+  {
+   "blocks": [
+    {
+     "text": {
+      "text": ":rotating_light: *New will / estate \u2014 Jefferson County KY* \u00b7 recorded 12/14/2026 \u00b7 [Tier 2]\n*Decedent (clerk index):* CROW MARY \u00b7 *Book/Page:* D 13477 541\n*Property:* not found on PVA\n*Indexed grantees (clerk):* CROW KATHLEEN; CROW JOHN ANDREW\n*Personal representative:* appointment not verified \u2014 check kypublicnotice.com (Jefferson fiduciary notices) and the District Court probate file\n:mag: *RESEARCH:* no Jefferson parcel under this exact name on PVA \u2014 may be deeded already, titled to a spouse/trust, spelled differently, or outside Jefferson",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "block_id": "log_help",
+     "elements": [
+      {
+       "text": "_then pick what happened_ \u00b7 *CROW MARY*\nType the number you called in the box, then pick what happened: the call is logged on this card with that number. Another number for the same person: type it and pick again.",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "context"
+    },
+    {
+     "block_id": "num_0",
+     "dispatch_action": false,
+     "element": {
+      "action_id": "number",
+      "placeholder": {
+       "text": "(502) 555-1234",
+       "type": "plain_text"
+      },
+      "type": "plain_text_input"
+     },
+     "label": {
+      "text": "Number you called",
+      "type": "plain_text"
+     },
+     "optional": true,
+     "type": "input"
+    },
+    {
+     "block_id": "log_controls",
+     "elements": [
+      {
+       "action_id": "log_outcome",
+       "options": [
+        {
+         "text": {
+          "text": "No Answer",
+          "type": "plain_text"
+         },
+         "value": "No Answer"
+        },
+        {
+         "text": {
+          "text": "Voicemail",
+          "type": "plain_text"
+         },
+         "value": "Voicemail"
+        },
+        {
+         "text": {
+          "text": "Wrong Number",
+          "type": "plain_text"
+         },
+         "value": "Wrong Number"
+        },
+        {
+         "text": {
+          "text": "Disconnected",
+          "type": "plain_text"
+         },
+         "value": "Disconnected"
+        },
+        {
+         "text": {
+          "text": "DNC Correct",
+          "type": "plain_text"
+         },
+         "value": "DNC Correct"
+        },
+        {
+         "text": {
+          "text": "Not Interested",
+          "type": "plain_text"
+         },
+         "value": "Not Interested"
+        },
+        {
+         "text": {
+          "text": "Callback Requested",
+          "type": "plain_text"
+         },
+         "value": "Callback Requested"
+        },
+        {
+         "text": {
+          "text": "Interested \u2013 HOT",
+          "type": "plain_text"
+         },
+         "value": "Interested \u2013 HOT"
+        },
+        {
+         "text": {
+          "text": "Appointment Set",
+          "type": "plain_text"
+         },
+         "value": "Appointment Set"
+        },
+        {
+         "text": {
+          "text": "Already Sold / Listed",
+          "type": "plain_text"
+         },
+         "value": "Already Sold / Listed"
+        }
+       ],
+       "placeholder": {
+        "text": "Pick what happened",
+        "type": "plain_text"
+       },
+       "type": "static_select"
+      }
+     ],
+     "type": "actions"
+    }
+   ],
+   "channel": "C0CFMUGPWD7",
+   "keys": [
+    "D 13477 541",
+    ""
+   ],
+   "owner": "CROW MARY",
+   "text": "New will/estate: CROW MARY"
   }
  ],
  "seen": [
@@ -2272,6 +2404,9 @@
   "W 880 503",
   "L 2977 214",
   "L 2977 240",
-  "W 880 552"
+  "W 880 552",
+  "L 2977 249",
+  "D 13477 541",
+  "W 880 560"
  ]
 }

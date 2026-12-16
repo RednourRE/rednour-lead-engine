@@ -283,7 +283,7 @@ def sos_lookup(*names: str) -> dict | None:
         text = text[max(text.find("General Information"), 0):]  # skip the left menu ("Registered Agent Search")
         agent = re.search(r"Registered Agent\s+(.+?)(?:\s+Authorized Shares|\s+Kentucky Unbridled|\s+Show Images|$)", text)
         office = re.search(r"Principal Office\s+(.+?)\s+Registered Agent", text)
-        agent_txt = agent.group(1).strip() if agent else ""
+        agent_txt = re.sub(r"(\s*Loading\.\.\.)+", "", agent.group(1)).strip() if agent else ""
         officers = _sos_people(sess, url, "BtnCurrent", "Show Current Officers", "rptCurrentOfficers")
         initial = [] if officers else _sos_people(sess, url, "BtnInitial", "Show Initial Officers", "rptInitialOfficers")
         res = {"name": cells[0], "org": cells[1], "status": cells[2], "url": url,

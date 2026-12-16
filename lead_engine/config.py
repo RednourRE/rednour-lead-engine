@@ -19,6 +19,7 @@ CH_PROBATE = "C0CFMUGPWD7"      # #probate-alert
 CH_MAIL = "C0CQSQQMSQH"         # #mail-nurture-list
 CH_FOLLOWUPS = "C0CQQ38Q6CS"    # #lead-follow-ups (system alerts)
 CH_COMMERCIAL = "C0CR26P2H6D"   # #commercial-leads (Garrett: list or buy)
+CH_COUNTY = "C0CQK2S4K4M"       # #county-leads
 
 DAILY_CALL_CAP = 25
 TIMEZONE = "America/New_York"

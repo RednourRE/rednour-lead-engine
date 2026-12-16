@@ -161,3 +161,144 @@ def decedent_match(decedent: str, owner_field: str) -> str | None:
         if best is None or order[grade] < order[best]:
             best = grade
     return best
+
+
+# ---------------------------------------------------------------------------
+# Kentucky Secretary of State: the people behind an LLC / corporation owner
+# ---------------------------------------------------------------------------
+SOS_BASE = "https://sosbes.sos.ky.gov/BusSearchNProfile/"
+ENTITY_SUFFIX = {"LLC", "L", "C", "INC", "INCORPORATED", "CORP", "CORPORATION", "CO", "COMPANY", "LTD",
+                 "LP", "LLP", "PLLC", "PSC", "THE", "OF", "KY", "KENTUCKY"}
+AGENT_SERVICES = ["CORPORATION SERVICE", "CT CORPORATION", "C T CORPORATION", "REGISTERED AGENTS",
+                  "REGISTERED AGENT SOLUTIONS", "NORTHWEST REGISTERED", "COGENCY", "NATIONAL REGISTERED",
+                  "INCORP SERVICES", "UNITED STATES CORPORATION", "LEGALINC", "VCORP", "URS AGENTS",
+                  "CAPITOL CORPORATE", "INCORPORATING SERVICES", "BUSINESS FILINGS", "HARBOR COMPLIANCE"]
+_sos_cache: dict[str, dict | None] = {}
+
+
+def _sos_norm(name: str) -> str:
+    words = re.findall(r"[A-Z0-9]+", name.upper().replace("&", " AND "))
+    return " ".join(w for w in words if w not in ENTITY_SUFFIX)
+
+
+def _form_fields(soup) -> dict:
+    data = {}
+    for el in soup.select("form input, form select"):
+        n = el.get("name")
+        if not n or el.get("type") in ("submit", "button", "image"):
+            continue
+        if el.get("type") == "checkbox" and not el.has_attr("checked"):
+            continue
+        if el.name == "select":
+            opt = el.find("option", selected=True) or el.find("option")
+            data[n] = opt.get("value", "") if opt else ""
+        else:
+            data[n] = el.get("value", "")
+    return data
+
+
+def _sos_people(sess, url: str, button: str, label: str, prefix: str) -> list[tuple[str, str]]:
+    r = sess.get(url, timeout=30)
+    soup = BeautifulSoup(r.text, "html.parser")
+    data = _form_fields(soup)
+    data[f"ctl00$MainContent${button}"] = label
+    r = sess.post(url, data=data, timeout=30)
+    soup = BeautifulSoup(r.text, "html.parser")
+    # pair each title with its officer by row number (a row can be missing one of the two)
+    titles = {el["id"].rsplit("_", 1)[-1]: el.get_text(" ", strip=True)
+              for el in soup.select(f"[id^=MainContent_{prefix}_LblTitle_]")}
+    names = {el["id"].rsplit("_", 1)[-1]: el.get_text(" ", strip=True)
+             for el in soup.select(f"[id^=MainContent_{prefix}_LbOfficer_]")}
+    out, seen = [], set()
+    for i in sorted(set(titles) | set(names), key=lambda x: int(x) if x.isdigit() else 0):
+        t, n = titles.get(i, ""), names.get(i, "")
+        if t.upper() == "REGISTERED AGENT":
+            continue
+        key = (t.upper(), n.upper())
+        if n and key not in seen:
+            seen.add(key)
+            out.append((t, " ".join(w.capitalize() if w.isupper() and len(w) > 2 else w for w in n.split())))
+    return out
+
+
+def sos_lookup(*names: str) -> dict | None:
+    """Kentucky SOS business search for an LLC/corp owner. Tries each name given (clerk owner, PVA
+    owner) and returns {'name','status','org','agent','agent_service','office','officers','initial',
+    'url'} for the best matching filing, {} if nothing matched, or None if the site didn't answer."""
+    names = [n for n in dict.fromkeys(n.strip() for n in names if n and n.strip())]
+    key = "|".join(names).upper()
+    if key in _sos_cache:
+        return _sos_cache[key]
+    sess = requests.Session()
+    sess.headers.update({"User-Agent": "Mozilla/5.0 (rednour-lead-engine)"})
+    best = None
+    try:
+        for name in names:
+            want = _sos_norm(name)
+            if len(want) < 3:
+                continue
+            r = sess.get(SOS_BASE + "Search.aspx", timeout=30)
+            soup = BeautifulSoup(r.text, "html.parser")
+            data = _form_fields(soup)
+            data["ctl00$MainContent$txtSearch"] = want
+            data["ctl00$MainContent$BSearch"] = "Search"
+            r = sess.post(SOS_BASE + "Search.aspx", data=data, timeout=30)
+            soup = BeautifulSoup(r.text, "html.parser")
+            rows = []
+            for tr in soup.select("#MainContent_gvSearchResults tr"):
+                a = tr.select_one("a[id*=HlName]")
+                cells = [td.get_text(" ", strip=True) for td in tr.find_all("td")]
+                if not a or len(cells) < 4 or "Assumed Name" in cells[3]:
+                    continue
+                got = _sos_norm(cells[0])
+                # PVA/clerk names are often cut off ("THIRD STREET LOUISVILLE MULT"), so a prefix match counts
+                exact = got == want
+                if not (exact or got.startswith(want) or want.startswith(got)):
+                    continue
+                rows.append((0 if exact else 1, 0 if cells[2].startswith("A") else 1, cells, a["href"]))
+            time.sleep(0.7)
+            if rows:
+                rows.sort(key=lambda x: (x[0], x[1]))
+                best = rows[0]
+                break
+        if not best:
+            _sos_cache[key] = {}
+            return {}
+        _, _, cells, href = best
+        url = href if href.startswith("http") else SOS_BASE + href.lstrip("/")
+        url = url.replace("Profile.aspx/?", "Profile.aspx?")
+        r = sess.get(url, timeout=30)
+        text = " ".join(BeautifulSoup(r.text, "html.parser").get_text(" ").split())
+        text = text[max(text.find("General Information"), 0):]  # skip the left menu ("Registered Agent Search")
+        agent = re.search(r"Registered Agent\s+(.+?)(?:\s+Authorized Shares|\s+Kentucky Unbridled|\s+Show Images|$)", text)
+        office = re.search(r"Principal Office\s+(.+?)\s+Registered Agent", text)
+        agent_txt = agent.group(1).strip() if agent else ""
+        officers = _sos_people(sess, url, "BtnCurrent", "Show Current Officers", "rptCurrentOfficers")
+        initial = [] if officers else _sos_people(sess, url, "BtnInitial", "Show Initial Officers", "rptInitialOfficers")
+        res = {"name": cells[0], "org": cells[1], "status": cells[2], "url": url,
+               "agent": agent_txt[:120], "agent_service": any(s in agent_txt.upper() for s in AGENT_SERVICES),
+               "office": office.group(1).strip()[:120] if office else "",
+               "officers": officers, "initial": initial}
+    except requests.RequestException as e:
+        print(f"[sos] {names}: {e}")
+        return None
+    _sos_cache[key] = res
+    return res
+
+
+def sos_line(res: dict | None) -> str:
+    """One Slack mrkdwn line naming the people to Forewarn."""
+    if res is None:
+        return "*KY SOS:* site didn't answer — look the LLC up on sos.ky.gov"
+    if not res:
+        return "*KY SOS:* no Kentucky filing found under this name — try the mailing address / PVA owner"
+    people = res["officers"] or res["initial"]
+    who = " · ".join(f"{t}: *{n}*" for t, n in people[:5]) if people else "no officers on file"
+    if not res["officers"] and res["initial"]:
+        who += " _(organizers at filing — no current officers listed)_"
+    agent = res["agent"] or "n/a"
+    if res["agent_service"]:
+        agent += " _(paid agent service, not a decision-maker)_"
+    status = res["status"].split(" - ")[-1] if res["status"] else ""
+    return (f"*People to Forewarn (KY SOS):* {who}\n"
+            f"*Registered agent:* {agent} · *Status:* {status} · <{res['url']}|SOS profile>")

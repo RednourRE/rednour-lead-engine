@@ -7,13 +7,15 @@ from __future__ import annotations
 
 import json
 import sys
+import time
 from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from . import config, slack
 from .clerk import ClerkLoginError, fetch_filings
-from .leads import Lead, build_leads, enrich_and_rank, rank_key
+from .leads import Lead, _is_entity, build_leads, enrich_and_rank, rank_key
+from .lookup import sos_line, sos_lookup
 
 STATE = Path(__file__).resolve().parent.parent / "state" / "state.json"
 
@@ -73,6 +75,48 @@ def refresh_blocks(blocks, owner=None):
     return card_blocks(text, owner)
 
 
+def sos_backfill(channels, days: int = 21) -> int:
+    """Add the KY SOS 'People to Forewarn' line to bot cards already posted for LLC/corp owners.
+    Only the card's first text section changes; the number box, outcome picker and call log stay."""
+    import re
+    done = 0
+    me = slack._call("auth.test").get("user_id")
+    oldest = (datetime.now(ZoneInfo(config.TIMEZONE)) - timedelta(days=days)).timestamp()
+    for ch in channels:
+        cursor = None
+        while True:
+            params = dict(channel=ch, oldest=str(oldest), limit=200)
+            if cursor:
+                params["cursor"] = cursor
+            r = slack._call("conversations.history", **params)
+            for m in r.get("messages", []):
+                blocks = m.get("blocks") or []
+                if m.get("user") != me or not blocks or blocks[0].get("type") != "section":
+                    continue
+                text = blocks[0].get("text", {}).get("text", "")
+                if "KY SOS" in text:
+                    continue
+                mo = re.search(r"\*(?:Owner|Defendant / owner):\*\s*([^·\n*]+)", text)
+                pv = re.search(r"\*PVA:\*\s*([^·\n*]+)", text)
+                owner = mo.group(1).strip() if mo else ""
+                pva_owner = pv.group(1).strip() if pv else ""
+                if pva_owner.lower() in ("n/a", "unverified", "owner n/a"):
+                    pva_owner = ""
+                people = sos_for(owner, pva_owner, force=(ch == config.CH_COMMERCIAL)) if owner else ""
+                if not people:
+                    continue
+                blocks[0]["text"]["text"] = (text.rstrip() + "\n" + people)[:2990]
+                res = slack._call("chat.update", channel=ch, ts=m["ts"], text=m.get("text", ""),
+                                  blocks=json.dumps(blocks))
+                done += 1 if res.get("ok") else 0
+                print(f"[sos-backfill] {ch} {owner} -> {res.get('ok')} {res.get('error', '')}")
+                time.sleep(1.2)
+            cursor = (r.get("response_metadata") or {}).get("next_cursor")
+            if not cursor:
+                break
+    return done
+
+
 def upgrade_posted_cards(channels) -> int:
     """Convert today's bot cards still in the old reply-in-thread format to the number-box card."""
     import re
@@ -102,6 +146,16 @@ def upgrade_posted_cards(channels) -> int:
     return done
 
 
+def sos_for(owner: str, pva_owner: str = "", force: bool = False) -> str:
+    """'People to Forewarn' line for LLC/corporation owners ('' for individuals, or when the SOS site
+    didn't answer, so a later run or backfill fills it in)."""
+    if not (force or _is_entity(owner) or _is_entity(pva_owner)):
+        return ""
+    # PVA usually has the fuller name; the clerk index name is often cut off
+    res = sos_lookup(pva_owner, owner)
+    return "" if res is None else sos_line(res)
+
+
 def _pva(l: Lead) -> str:
     if l.assessed:
         return f"{l.pva_owner or 'owner n/a'} · ${l.assessed:,}"
@@ -119,6 +173,9 @@ def card(l: Lead) -> tuple[str, str, list]:
                 f"*Owner:* {l.owner}\n"
                 f"*Lien type:* {kinds} · *Filings:* {len(l.books)} · *Book/Page:* {books}\n"
                 f"*PVA:* {_pva(l)}\n*Why call:* {l.why}")
+        people = sos_for(l.owner, l.pva_owner)
+        if people:
+            text += "\n" + people
         return config.CH_CODE_LIENS, f"New code lien: {l.address.title()} ({work})", card_blocks(text, l.owner)
     if l.kind == "lis_pendens":
         others = "; ".join(l.other_parties[:6]) or "n/a"
@@ -126,6 +183,9 @@ def card(l: Lead) -> tuple[str, str, list]:
                 f"*Defendant / owner:* {l.owner}\n*Other parties:* {others}\n"
                 f"*Case:* {l.case or 'n/a'} · *Book/Page:* {books}\n*Legal:* {l.legal or 'n/a'}\n"
                 f"_Street address is not on the clerk index — look the owner up by name (Forewarn/DataSift)._")
+        people = sos_for(l.owner)
+        if people:
+            text += "\n" + people
         return config.CH_LIS_PENDENS, f"New lis pendens: {l.owner}", card_blocks(text, l.owner)
     return config.CH_PROBATE, f"New will/estate: {l.owner}", card_blocks(probate_text(l), l.owner)
 
@@ -187,6 +247,10 @@ def main() -> int:
             if keys and slack.already_posted(blobs[ch], *keys):
                 print(f"[post] already posted: {keys[0]}")
                 continue
+            if not it.get("plain") and "KY SOS" not in text and it.get("owner"):
+                people = sos_for(it["owner"], it.get("pva_owner", ""), force=(ch == config.CH_COMMERCIAL))
+                if people:
+                    text += "\n" + people
             if it.get("plain"):
                 slack.post(ch, text)
             else:
@@ -195,6 +259,16 @@ def main() -> int:
             blobs[ch] += "\n" + re.sub(r"\s+", " ", text.upper())
             n += 1
         print(f"[post] {n} of {len(items)} posted")
+        return 0
+
+    if os.environ.get("TEST_SOS"):
+        for name in os.environ["TEST_SOS"].split(";"):
+            print(f"\n=== {name}\n{sos_line(sos_lookup(name))}")
+        return 0
+
+    if os.environ.get("SOS_BACKFILL") == "1":
+        n = sos_backfill([config.CH_COMMERCIAL, config.CH_CODE_LIENS, config.CH_LIS_PENDENS, config.CH_COUNTY], days=21)
+        print(f"[sos-backfill] {n} cards updated")
         return 0
 
     if os.environ.get("UPGRADE_CARDS") == "1":
@@ -289,6 +363,9 @@ def main() -> int:
                  f"*Property:* {l.address.title()}, Louisville KY {l.zip}\n*Owner:* {l.owner}\n"
                  f"*Code lien:* {work} · *Filings:* {len(l.books)} · *Book/Page:* {', '.join(l.books)}\n"
                  f"*PVA:* {l.pva_owner or 'n/a'} · {val}\n*Why:* {l.why} — list or buy")
+        people = sos_for(l.owner, l.pva_owner, force=True)
+        if people:
+            ctext += "\n" + people
         slack.post(config.CH_COMMERCIAL, f"Commercial lead: {l.address.title()}", card_blocks(ctext, l.owner))
     if commercial and not quiet:
         slack.post(config.CH_COMMERCIAL, f":office: <@{config.GARRETT}> {len(commercial)} new commercial lead(s) to list or buy.")

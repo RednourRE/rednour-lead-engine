@@ -245,6 +245,17 @@ def sos_lookup(*names: str) -> dict | None:
             r = sess.post(SOS_BASE + "Search.aspx", data=data, timeout=30)
             soup = BeautifulSoup(r.text, "html.parser")
             rows = []
+            if "Profile.aspx" in r.url:
+                # exactly one match: the site skips the results list and opens the company page
+                ptxt = " ".join(soup.get_text(" ").split())
+                ptxt = ptxt[max(ptxt.find("General Information"), 0):]
+                nm = re.search(r"Organization Number\s+(\S+)\s+Name\s+(.+?)\s+(?:Name in|Profit or)", ptxt)
+                st = re.search(r"Status\s+([A-Z] - \w+)", ptxt)
+                if nm:
+                    got = _sos_norm(nm.group(2))
+                    if got == want or got.startswith(want) or want.startswith(got):
+                        rows.append((0 if got == want else 1, 0, [nm.group(2), nm.group(1),
+                                     st.group(1) if st else "", ""], r.url))
             for tr in soup.select("#MainContent_gvSearchResults tr"):
                 a = tr.select_one("a[id*=HlName]")
                 cells = [td.get_text(" ", strip=True) for td in tr.find_all("td")]

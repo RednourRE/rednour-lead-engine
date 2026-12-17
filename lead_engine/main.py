@@ -6,6 +6,7 @@ institutional/commercial owners and duplicates, ranks each lead CALL (Chandler) 
 from __future__ import annotations
 
 import json
+import re
 import sys
 import time
 from datetime import datetime, timedelta
@@ -190,6 +191,28 @@ def card(l: Lead) -> tuple[str, str, list]:
     return config.CH_PROBATE, f"New will/estate: {l.owner}", card_blocks(probate_text(l), l.owner)
 
 
+def owner_card(group: list[Lead]) -> tuple[str, str, list]:
+    """One card for an owner with code liens on several properties (one call covers them all)."""
+    l = group[0]
+    label = {"BOARD": "Boarded / vacant", "CLEAN": "Lot cleaning", "LIEN": "Code fine lien"}
+    tier = min(g.tier for g in group)
+    lines = [f":rotating_light: *New code liens — {len(group)} properties, same owner — Jefferson County KY* · "
+             f"recorded {l.date} · [Tier {tier}]",
+             f"*Owner:* {l.owner}  _(one call covers all {len(group)})_"]
+    for i, g in enumerate(group, 1):
+        kinds = " + ".join(label.get(w, w) for w in sorted(g.work_types))
+        lines.append(f"*{i}.* {g.address.title()}, Louisville KY {g.zip} · {kinds} · {len(g.books)} filing(s) · "
+                     f"Book/Page {', '.join(g.books)} · PVA: {_pva(g)}")
+    whys = sorted({w.strip() for g in group for w in g.why.split(",") if w.strip()})
+    lines.append(f"*Why call:* {', '.join(whys)}")
+    text = "\n".join(lines)
+    people = sos_for(l.owner, l.pva_owner)
+    if people:
+        text += "\n" + people
+    return (config.CH_CODE_LIENS, f"New code liens: {l.owner} ({len(group)} properties)",
+            card_blocks(text, l.owner))
+
+
 def probate_text(l: Lead) -> str:
     books = ", ".join(l.books)
     lines = [f":rotating_light: *New will / estate — Jefferson County KY* · recorded {l.date} · [Tier {l.tier}]",
@@ -226,24 +249,6 @@ def main() -> int:
             l = Lead("probate", name, owner=name.strip().upper(), date=today, books=["TEST"])
             _enrich_probate(l)
             print(f"\n=== {l.owner} -> {l.action} ({l.why})\n{probate_text(l)}")
-        return 0
-
-    if os.environ.get("DEBUG_FIND"):
-        ch, needle = os.environ["DEBUG_FIND"].split("|", 1)
-        r = slack._call("conversations.history", channel=ch, limit="40")
-        print(f"[debug] {len(r.get('messages', []))} msgs ok={r.get('ok')} err={r.get('error')}")
-        for m in r.get("messages", []):
-            raw = json.dumps(m)
-            if needle.upper() in raw.upper() or "Jackson" in raw:
-                print(f"[debug] ts={m.get('ts')} subtype={m.get('subtype')} bot={m.get('bot_id')} keys={list(m)}")
-                print("[debug] raw:", raw[:1500])
-        import time as _t
-        for o in (str(_t.time() - 3 * 86400), str(int(_t.time() - 3 * 86400))):
-            r2 = slack._call("conversations.history", channel=ch, oldest=o, limit="200")
-            print(f"[debug] oldest={o} now={_t.time()} -> ok={r2.get('ok')} n={len(r2.get('messages', []))} "
-                  f"err={r2.get('error')} meta={r2.get('response_metadata')} more={r2.get('has_more')}")
-        blob = slack.recent_text(ch)
-        print(f"[debug] blob has {needle}: {needle.upper() in blob} · blob len {len(blob)}")
         return 0
 
     if os.environ.get("POST_LEADS"):
@@ -324,9 +329,14 @@ def main() -> int:
     leads = enrich_and_rank(build_leads(new))
 
     # cross-check Slack so we never repost what another feed (or Brandon's bot) already posted
-    blobs = {ch: slack.recent_text(ch) for ch in
-             (config.CH_CODE_LIENS, config.CH_LIS_PENDENS, config.CH_PROBATE, config.CH_MAIL)}
+    msgs = {ch: slack.recent_messages(ch) for ch in
+            (config.CH_CODE_LIENS, config.CH_LIS_PENDENS, config.CH_PROBATE, config.CH_MAIL,
+             config.CH_COMMERCIAL)}
+    blobs = {ch: "\n".join(t for _, t in m) for ch, m in msgs.items()}
     all_blob = "\n".join(blobs.values())
+    if not config.DRY_RUN and not any(msgs.values()):
+        print("[dedupe] could not read any Slack history — not posting, so nothing gets duplicated")
+        return 1
 
     day_key = now.strftime("%Y-%m-%d")
     calls_today = state["call_counts"].get(day_key, 0)
@@ -352,17 +362,51 @@ def main() -> int:
         posted[2] = posted.get(2, 0) + 1
         per_channel[item["channel"]] = per_channel.get(item["channel"], 0) + 1
 
+    refiled = 0
+    fresh = []
     for l in call:
-        if slack.already_posted(all_blob, *l.books, l.case, l.address):
-            continue
-        ch, text, blocks = card(l)
-        if l.tier != 1 and calls_today >= config.DAILY_CALL_CAP:
-            queue.append({"channel": ch, "text": text, "blocks": blocks, "owner": l.owner,
-                          "keys": [*l.books, l.address]})
+        if slack.already_posted(all_blob, *l.books, l.case):
+            continue  # this exact filing is already on a card (ours or Brandon's bot)
+        if l.kind == "code_lien" and l.address:
+            ts = slack.find_ts(msgs[config.CH_CODE_LIENS], l.address.upper())
+            if ts:  # same property already has a card: add the new filing to its thread, no new card
+                label = {"BOARD": "Boarded / vacant", "CLEAN": "Lot cleaning", "LIEN": "Code fine lien"}
+                kinds = " + ".join(label.get(w, w) for w in sorted(l.work_types))
+                slack._call("chat.postMessage", channel=config.CH_CODE_LIENS, thread_ts=ts,
+                            text=f":repeat: *New filing on this property* · {kinds} · Book/Page {', '.join(l.books)}"
+                                 f" · recorded {l.date} — 2nd filing, treat as *Tier 1* (call history above still counts)")
+                refiled += 1
+                continue
+        fresh.append(l)
+
+    # one card per owner: several code-lien properties with the same owner become one call
+    units: list[list[Lead]] = []
+    by_owner: dict[str, list[Lead]] = {}
+    for l in fresh:
+        if l.kind == "code_lien" and l.owner:
+            k = re.sub(r"[^A-Z0-9]", "", l.owner.upper())
+            if k in by_owner:
+                by_owner[k].append(l)
+                continue
+            by_owner[k] = [l]
+            units.append(by_owner[k])
+        else:
+            units.append([l])
+
+    for group in units:
+        l = group[0]
+        if len(group) == 1:
+            ch, text, blocks = card(l)
+        else:
+            ch, text, blocks = owner_card(group)
+        tier = min(g.tier for g in group)
+        keys = [k for g in group for k in (*g.books, g.address)]
+        if tier != 1 and calls_today >= config.DAILY_CALL_CAP:
+            queue.append({"channel": ch, "text": text, "blocks": blocks, "owner": l.owner, "keys": keys})
             continue
         slack.post(ch, text, blocks)
         calls_today += 1
-        posted[l.tier] = posted.get(l.tier, 0) + 1
+        posted[tier] = posted.get(tier, 0) + 1
         per_channel[ch] = per_channel.get(ch, 0) + 1
 
     mail = [l for l in mail if not slack.already_posted(all_blob, *l.books, l.address)]
@@ -404,6 +448,7 @@ def main() -> int:
     state["call_counts"][day_key] = calls_today
     state["seen"] += [f.book for f in new]
     save_state(state)
+    print(f"[run] refiled on existing cards: {refiled}")
     print(f"[run] CALL posted T1={posted.get(1,0)} T2={posted.get(2,0)} · MAIL={len(mail)} · "
           f"commercial={len(commercial)} · dropped={len(dropped)} ({', '.join(sorted({d.why for d in dropped}))[:300]}) · "
           f"today {calls_today}/{config.DAILY_CALL_CAP} · queued for tomorrow: {len(queue)}")

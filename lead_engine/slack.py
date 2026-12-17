@@ -39,10 +39,13 @@ def post(channel: str, text: str, blocks: list | None = None) -> str:
     return data.get("ts", "")
 
 
-def recent_text(channel: str, days: int = 3) -> str:
-    """All message text in a channel over the last N days (for dedupe)."""
-    oldest = str(time.time() - days * 86400)
-    texts, cursor = [], None
+def recent_messages(channel: str, days: int = 30) -> list[tuple[str, str]]:
+    """(ts, UPPERCASED text incl. blocks/attachments) for every message in the last N days.
+
+    Slack's `oldest` must be whole seconds or 6 decimals: a 7-decimal float string silently
+    returns ZERO messages, which is what let duplicates through before."""
+    oldest = str(int(time.time() - days * 86400))
+    out, cursor = [], None
     while True:
         params = {"channel": channel, "oldest": oldest, "limit": "200"}
         if cursor:
@@ -50,12 +53,24 @@ def recent_text(channel: str, days: int = 3) -> str:
         data = _call("conversations.history", **params)
         for m in data.get("messages", []):
             # card text can live in blocks/attachments (e.g. Brandon's bot), not just "text"
-            texts.append(m.get("text", "") + " " + json.dumps(m.get("blocks", [])) + " "
-                         + json.dumps(m.get("attachments", [])))
+            t = (m.get("text", "") + " " + json.dumps(m.get("blocks", []), ensure_ascii=False) + " "
+                 + json.dumps(m.get("attachments", []), ensure_ascii=False))
+            out.append((m.get("ts", ""), re.sub(r"\s+", " ", t.upper())))
         cursor = (data.get("response_metadata") or {}).get("next_cursor")
         if not cursor:
             break
-    return "\n".join(texts).upper()
+    print(f"[dedupe] {channel}: {len(out)} messages in the last {days} days")
+    return out
+
+
+def recent_text(channel: str, days: int = 30) -> str:
+    return "\n".join(t for _, t in recent_messages(channel, days))
+
+
+def find_ts(msgs: list[tuple[str, str]], *needles: str) -> str:
+    """ts of the OLDEST message containing any needle (the original card), or ''."""
+    hits = [ts for ts, t in msgs for n in needles if n and re.sub(r"\s+", " ", n.upper()) in t]
+    return min(hits, key=float) if hits else ""
 
 
 def already_posted(blob: str, *needles: str) -> bool:

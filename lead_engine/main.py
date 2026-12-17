@@ -228,6 +228,19 @@ def main() -> int:
             print(f"\n=== {l.owner} -> {l.action} ({l.why})\n{probate_text(l)}")
         return 0
 
+    if os.environ.get("DEBUG_FIND"):
+        ch, needle = os.environ["DEBUG_FIND"].split("|", 1)
+        r = slack._call("conversations.history", channel=ch, limit="40")
+        print(f"[debug] {len(r.get('messages', []))} msgs ok={r.get('ok')} err={r.get('error')}")
+        for m in r.get("messages", []):
+            raw = json.dumps(m)
+            if needle.upper() in raw.upper() or "Jackson" in raw:
+                print(f"[debug] ts={m.get('ts')} subtype={m.get('subtype')} bot={m.get('bot_id')} keys={list(m)}")
+                print("[debug] raw:", raw[:1500])
+        blob = slack.recent_text(ch)
+        print(f"[debug] blob has {needle}: {needle.upper() in blob} · blob len {len(blob)}")
+        return 0
+
     if os.environ.get("POST_LEADS"):
         # leads found by the other feeds (county sites, Indiana, commissioner sales) posted through this bot
         import re

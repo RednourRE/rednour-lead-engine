@@ -31,6 +31,10 @@ on:
         description: "Only add KY SOS people to LLC cards already posted (last 3 weeks)"
         type: boolean
         default: false
+      debug_find:
+        description: "Debug only: channel|text to look for in Slack history"
+        required: false
+        default: ''
       upgrade_cards:
         description: "Only convert old reply-in-thread cards (last 2 days) to the number-box card"
         type: boolean
@@ -40,7 +44,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: ${{ (github.event_name == 'workflow_dispatch' && (inputs.post_leads != '' || inputs.upgrade_cards || inputs.test_card || inputs.sos_backfill || inputs.test_sos != '')) && format('side-{0}', github.run_id) || 'clerk-feed' }}
+  group: ${{ (github.event_name == 'workflow_dispatch' && (inputs.post_leads != '' || inputs.debug_find != '' || inputs.upgrade_cards || inputs.test_card || inputs.sos_backfill || inputs.test_sos != '')) && format('side-{0}', github.run_id) || 'clerk-feed' }}
   cancel-in-progress: false
 
 jobs:
@@ -65,6 +69,7 @@ jobs:
           POST_LEADS: ${{ github.event_name == 'workflow_dispatch' && inputs.post_leads || '' }}
           TEST_SOS: ${{ github.event_name == 'workflow_dispatch' && inputs.test_sos || '' }}
           SOS_BACKFILL: ${{ (github.event_name == 'workflow_dispatch' && inputs.sos_backfill) && '1' || '0' }}
+          DEBUG_FIND: ${{ github.event_name == 'workflow_dispatch' && inputs.debug_find || '' }}
           UPGRADE_CARDS: ${{ (github.event_name == 'workflow_dispatch' && inputs.upgrade_cards) && '1' || '0' }}
           CALL_LOGGER: "1"
         run: python -u -m lead_engine.main

@@ -237,6 +237,11 @@ def main() -> int:
             if needle.upper() in raw.upper() or "Jackson" in raw:
                 print(f"[debug] ts={m.get('ts')} subtype={m.get('subtype')} bot={m.get('bot_id')} keys={list(m)}")
                 print("[debug] raw:", raw[:1500])
+        import time as _t
+        for o in (str(_t.time() - 3 * 86400), str(int(_t.time() - 3 * 86400))):
+            r2 = slack._call("conversations.history", channel=ch, oldest=o, limit="200")
+            print(f"[debug] oldest={o} now={_t.time()} -> ok={r2.get('ok')} n={len(r2.get('messages', []))} "
+                  f"err={r2.get('error')} meta={r2.get('response_metadata')} more={r2.get('has_more')}")
         blob = slack.recent_text(ch)
         print(f"[debug] blob has {needle}: {needle.upper() in blob} · blob len {len(blob)}")
         return 0

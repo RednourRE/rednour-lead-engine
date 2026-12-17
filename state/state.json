@@ -10,7 +10,9 @@
   "2026-12-16": 26,
   "2026-12-17": 19
  },
- "last_alert": {},
+ "last_alert": {
+  "login": "2026-12-17"
+ },
  "pending_ping": {},
  "queue": [],
  "seen": [

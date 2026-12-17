@@ -98,11 +98,14 @@ def fetch_filings(start: str, end: str) -> list[Filing]:
     seen: dict[str, Filing] = {}
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True)
-        page = browser.new_page()
-        page.set_default_timeout(120_000)
+        page = None
         # the clerk site intermittently rejects a good login (another session on the same account,
-        # e.g. the old desktop feed or Brandon's lp-watch) — retry a few times before giving up
+        # e.g. the old desktop feed or Brandon's lp-watch) — retry in a FRESH browser session
         for attempt in range(4):
+            if page:
+                page.context.close()
+            page = browser.new_context().new_page()
+            page.set_default_timeout(120_000)
             try:
                 _login(page)
                 break
@@ -112,12 +115,15 @@ def fetch_filings(start: str, end: str) -> list[Filing]:
                     raise
                 print(f"[clerk] login attempt {attempt + 1} failed ({e}); retrying in 2 min")
                 page.wait_for_timeout(120_000)
-                page.context.clear_cookies()
+        failed = 0
         for types in config.SEARCHES:
             try:
                 for f in _search(page, types, start, end):
                     seen.setdefault(f.book, f)
             except Exception as e:  # one bad search shouldn't kill the run
                 print(f"[clerk] search {types} failed: {e}")
+                failed += 1
         browser.close()
+    if failed == len(config.SEARCHES):
+        raise ClerkLoginError("every clerk search failed after login (site not responding) — will retry next run")
     return list(seen.values())

@@ -100,7 +100,19 @@ def fetch_filings(start: str, end: str) -> list[Filing]:
         browser = p.chromium.launch(headless=True)
         page = browser.new_page()
         page.set_default_timeout(120_000)
-        _login(page)
+        # the clerk site intermittently rejects a good login (another session on the same account,
+        # e.g. the old desktop feed or Brandon's lp-watch) — retry a few times before giving up
+        for attempt in range(4):
+            try:
+                _login(page)
+                break
+            except ClerkLoginError as e:
+                if attempt == 3:
+                    browser.close()
+                    raise
+                print(f"[clerk] login attempt {attempt + 1} failed ({e}); retrying in 2 min")
+                page.wait_for_timeout(120_000)
+                page.context.clear_cookies()
         for types in config.SEARCHES:
             try:
                 for f in _search(page, types, start, end):

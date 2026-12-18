@@ -70,7 +70,6 @@ def refresh_blocks(blocks, owner=None):
         return blocks
     text = blocks[0].get("text", {}).get("text", "")
     if not owner:
-        import re
         m = re.search(r"\*Owner:\*\s*([^·\n*]+)", text)
         owner = m.group(1).strip() if m else "owner"
     return card_blocks(text, owner)
@@ -79,7 +78,6 @@ def refresh_blocks(blocks, owner=None):
 def sos_backfill(channels, days: int = 21) -> int:
     """Add the KY SOS 'People to Forewarn' line to bot cards already posted for LLC/corp owners.
     Only the card's first text section changes; the number box, outcome picker and call log stay."""
-    import re
     done = 0
     me = slack._call("auth.test").get("user_id")
     oldest = (datetime.now(ZoneInfo(config.TIMEZONE)) - timedelta(days=days)).timestamp()
@@ -120,7 +118,6 @@ def sos_backfill(channels, days: int = 21) -> int:
 
 def upgrade_posted_cards(channels) -> int:
     """Convert today's bot cards still in the old reply-in-thread format to the number-box card."""
-    import re
     done = 0
     me = slack._call("auth.test").get("user_id")
     oldest = (datetime.now(ZoneInfo(config.TIMEZONE)) - timedelta(days=2)).timestamp()
@@ -253,7 +250,6 @@ def main() -> int:
 
     if os.environ.get("POST_LEADS"):
         # leads found by the other feeds (county sites, Indiana, commissioner sales) posted through this bot
-        import re
         items = json.loads(os.environ["POST_LEADS"])
         allowed = {config.CH_CODE_LIENS, config.CH_LIS_PENDENS, config.CH_PROBATE, config.CH_COMMERCIAL,
                    config.CH_MAIL, config.CH_FOLLOWUPS, getattr(config, "CH_COUNTY", "C0CQK2S4K4M")}

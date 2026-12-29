@@ -19,7 +19,7 @@
   "2026-12-26": 0,
   "2026-12-27": 0,
   "2026-12-28": 20,
-  "2026-12-29": 25
+  "2026-12-29": 27
  },
  "last_alert": {
   "login": "2026-12-26"
@@ -289,6 +289,270 @@
    ],
    "owner": "RB PROPERTIES II LLC",
    "text": "New code lien: 7016 Bear Creek Dr (LIEN)"
+  },
+  {
+   "blocks": [
+    {
+     "text": {
+      "text": ":rotating_light: *New will / estate \u2014 Jefferson County KY* \u00b7 recorded 12/29/2026 \u00b7 [Tier 2]\n*Decedent (clerk index):* CAUDELL DEVIN \u00b7 *Book/Page:* D 13485 961\n*Property:* not found on PVA\n*Indexed grantees (clerk):* DOSS DECHRISTIAN; LACK KALEAH; DOSS MAURICE; TABOR XZAVIER\n*Personal representative:* appointment not verified \u2014 check kypublicnotice.com (Jefferson fiduciary notices) and the District Court probate file\n:mag: *RESEARCH:* no Jefferson parcel under this exact name on PVA \u2014 may be deeded already, titled to a spouse/trust, spelled differently, or outside Jefferson",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "block_id": "log_help",
+     "elements": [
+      {
+       "text": "_then pick what happened_ \u00b7 *CAUDELL DEVIN*\nType the number you called in the box, then pick what happened: the call is logged on this card with that number. Another number for the same person: type it and pick again.",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "context"
+    },
+    {
+     "block_id": "num_0",
+     "dispatch_action": false,
+     "element": {
+      "action_id": "number",
+      "placeholder": {
+       "text": "(502) 555-1234",
+       "type": "plain_text"
+      },
+      "type": "plain_text_input"
+     },
+     "label": {
+      "text": "Number you called",
+      "type": "plain_text"
+     },
+     "optional": true,
+     "type": "input"
+    },
+    {
+     "block_id": "log_controls",
+     "elements": [
+      {
+       "action_id": "log_outcome",
+       "options": [
+        {
+         "text": {
+          "text": "No Answer",
+          "type": "plain_text"
+         },
+         "value": "No Answer"
+        },
+        {
+         "text": {
+          "text": "Voicemail",
+          "type": "plain_text"
+         },
+         "value": "Voicemail"
+        },
+        {
+         "text": {
+          "text": "Wrong Number",
+          "type": "plain_text"
+         },
+         "value": "Wrong Number"
+        },
+        {
+         "text": {
+          "text": "Disconnected",
+          "type": "plain_text"
+         },
+         "value": "Disconnected"
+        },
+        {
+         "text": {
+          "text": "DNC Correct",
+          "type": "plain_text"
+         },
+         "value": "DNC Correct"
+        },
+        {
+         "text": {
+          "text": "Not Interested",
+          "type": "plain_text"
+         },
+         "value": "Not Interested"
+        },
+        {
+         "text": {
+          "text": "Callback Requested",
+          "type": "plain_text"
+         },
+         "value": "Callback Requested"
+        },
+        {
+         "text": {
+          "text": "Interested \u2013 HOT",
+          "type": "plain_text"
+         },
+         "value": "Interested \u2013 HOT"
+        },
+        {
+         "text": {
+          "text": "Appointment Set",
+          "type": "plain_text"
+         },
+         "value": "Appointment Set"
+        },
+        {
+         "text": {
+          "text": "Already Sold / Listed",
+          "type": "plain_text"
+         },
+         "value": "Already Sold / Listed"
+        }
+       ],
+       "placeholder": {
+        "text": "Pick what happened",
+        "type": "plain_text"
+       },
+       "type": "static_select"
+      }
+     ],
+     "type": "actions"
+    }
+   ],
+   "channel": "C0CFMUGPWD7",
+   "keys": [
+    "D 13485 961",
+    ""
+   ],
+   "owner": "CAUDELL DEVIN",
+   "text": "New will/estate: CAUDELL DEVIN"
+  },
+  {
+   "blocks": [
+    {
+     "text": {
+      "text": ":rotating_light: *New will / estate \u2014 Jefferson County KY* \u00b7 recorded 12/29/2026 \u00b7 [Tier 2]\n*Decedent (clerk index):* SCHELL KENNETH EUGENE \u00b7 *Book/Page:* W 881 197\n*Property:* not found on PVA\n*Indexed grantees (clerk):* none indexed\n*Personal representative:* appointment not verified \u2014 check kypublicnotice.com (Jefferson fiduciary notices) and the District Court probate file\n:mag: *RESEARCH:* no Jefferson parcel under this exact name on PVA \u2014 may be deeded already, titled to a spouse/trust, spelled differently, or outside Jefferson",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "block_id": "log_help",
+     "elements": [
+      {
+       "text": "_then pick what happened_ \u00b7 *SCHELL KENNETH EUGENE*\nType the number you called in the box, then pick what happened: the call is logged on this card with that number. Another number for the same person: type it and pick again.",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "context"
+    },
+    {
+     "block_id": "num_0",
+     "dispatch_action": false,
+     "element": {
+      "action_id": "number",
+      "placeholder": {
+       "text": "(502) 555-1234",
+       "type": "plain_text"
+      },
+      "type": "plain_text_input"
+     },
+     "label": {
+      "text": "Number you called",
+      "type": "plain_text"
+     },
+     "optional": true,
+     "type": "input"
+    },
+    {
+     "block_id": "log_controls",
+     "elements": [
+      {
+       "action_id": "log_outcome",
+       "options": [
+        {
+         "text": {
+          "text": "No Answer",
+          "type": "plain_text"
+         },
+         "value": "No Answer"
+        },
+        {
+         "text": {
+          "text": "Voicemail",
+          "type": "plain_text"
+         },
+         "value": "Voicemail"
+        },
+        {
+         "text": {
+          "text": "Wrong Number",
+          "type": "plain_text"
+         },
+         "value": "Wrong Number"
+        },
+        {
+         "text": {
+          "text": "Disconnected",
+          "type": "plain_text"
+         },
+         "value": "Disconnected"
+        },
+        {
+         "text": {
+          "text": "DNC Correct",
+          "type": "plain_text"
+         },
+         "value": "DNC Correct"
+        },
+        {
+         "text": {
+          "text": "Not Interested",
+          "type": "plain_text"
+         },
+         "value": "Not Interested"
+        },
+        {
+         "text": {
+          "text": "Callback Requested",
+          "type": "plain_text"
+         },
+         "value": "Callback Requested"
+        },
+        {
+         "text": {
+          "text": "Interested \u2013 HOT",
+          "type": "plain_text"
+         },
+         "value": "Interested \u2013 HOT"
+        },
+        {
+         "text": {
+          "text": "Appointment Set",
+          "type": "plain_text"
+         },
+         "value": "Appointment Set"
+        },
+        {
+         "text": {
+          "text": "Already Sold / Listed",
+          "type": "plain_text"
+         },
+         "value": "Already Sold / Listed"
+        }
+       ],
+       "placeholder": {
+        "text": "Pick what happened",
+        "type": "plain_text"
+       },
+       "type": "static_select"
+      }
+     ],
+     "type": "actions"
+    }
+   ],
+   "channel": "C0CFMUGPWD7",
+   "keys": [
+    "W 881 197",
+    ""
+   ],
+   "owner": "SCHELL KENNETH EUGENE",
+   "text": "New will/estate: SCHELL KENNETH EUGENE"
   }
  ],
  "seen": [
@@ -1871,6 +2135,12 @@
   "L 2980 630",
   "L 2980 748",
   "L 2980 892",
-  "L 2980 618"
+  "L 2980 618",
+  "L 2981 1",
+  "L 2980 989",
+  "D 13485 961",
+  "W 881 187",
+  "D 13486 95",
+  "W 881 197"
  ]
 }

@@ -19,13 +19,278 @@
   "2026-12-26": 0,
   "2026-12-27": 0,
   "2026-12-28": 20,
-  "2026-12-29": 10
+  "2026-12-29": 25
  },
  "last_alert": {
   "login": "2026-12-26"
  },
  "pending_ping": {},
- "queue": [],
+ "queue": [
+  {
+   "blocks": [
+    {
+     "text": {
+      "text": ":rotating_light: *New code lien \u2014 Jefferson County KY* \u00b7 recorded 12/29/2026 \u00b7 [Tier 2]\n*Property:* 6811 Brooklawn Dr, Louisville KY 40214\n*Owner:* OAKS ST ANDREWS LLC\n*Lien type:* Code fine lien \u00b7 *Filings:* 1 \u00b7 *Book/Page:* L 2980 548\n*PVA:* unverified\n*Why call:* investor/entity owner with unpaid fine\n*People to Forewarn (KY SOS):* Manager: *Shaul Kopelowitz*\n*Registered agent:* Corporate Creations Network Inc. 101 North Seventh Street Louisville, KY, 40202 \u00b7 *Status:* Active \u00b7 <https://sosbes.sos.ky.gov/BusSearchNProfile/Profile.aspx?ctr=1067843|SOS profile>",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "block_id": "log_help",
+     "elements": [
+      {
+       "text": "_then pick what happened_ \u00b7 *OAKS ST ANDREWS LLC*\nType the number you called in the box, then pick what happened: the call is logged on this card with that number. Another number for the same person: type it and pick again.",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "context"
+    },
+    {
+     "block_id": "num_0",
+     "dispatch_action": false,
+     "element": {
+      "action_id": "number",
+      "placeholder": {
+       "text": "(502) 555-1234",
+       "type": "plain_text"
+      },
+      "type": "plain_text_input"
+     },
+     "label": {
+      "text": "Number you called",
+      "type": "plain_text"
+     },
+     "optional": true,
+     "type": "input"
+    },
+    {
+     "block_id": "log_controls",
+     "elements": [
+      {
+       "action_id": "log_outcome",
+       "options": [
+        {
+         "text": {
+          "text": "No Answer",
+          "type": "plain_text"
+         },
+         "value": "No Answer"
+        },
+        {
+         "text": {
+          "text": "Voicemail",
+          "type": "plain_text"
+         },
+         "value": "Voicemail"
+        },
+        {
+         "text": {
+          "text": "Wrong Number",
+          "type": "plain_text"
+         },
+         "value": "Wrong Number"
+        },
+        {
+         "text": {
+          "text": "Disconnected",
+          "type": "plain_text"
+         },
+         "value": "Disconnected"
+        },
+        {
+         "text": {
+          "text": "DNC Correct",
+          "type": "plain_text"
+         },
+         "value": "DNC Correct"
+        },
+        {
+         "text": {
+          "text": "Not Interested",
+          "type": "plain_text"
+         },
+         "value": "Not Interested"
+        },
+        {
+         "text": {
+          "text": "Callback Requested",
+          "type": "plain_text"
+         },
+         "value": "Callback Requested"
+        },
+        {
+         "text": {
+          "text": "Interested \u2013 HOT",
+          "type": "plain_text"
+         },
+         "value": "Interested \u2013 HOT"
+        },
+        {
+         "text": {
+          "text": "Appointment Set",
+          "type": "plain_text"
+         },
+         "value": "Appointment Set"
+        },
+        {
+         "text": {
+          "text": "Already Sold / Listed",
+          "type": "plain_text"
+         },
+         "value": "Already Sold / Listed"
+        }
+       ],
+       "placeholder": {
+        "text": "Pick what happened",
+        "type": "plain_text"
+       },
+       "type": "static_select"
+      }
+     ],
+     "type": "actions"
+    }
+   ],
+   "channel": "C0CQMN29C30",
+   "keys": [
+    "L 2980 548",
+    "6811 BROOKLAWN DR"
+   ],
+   "owner": "OAKS ST ANDREWS LLC",
+   "text": "New code lien: 6811 Brooklawn Dr (LIEN)"
+  },
+  {
+   "blocks": [
+    {
+     "text": {
+      "text": ":rotating_light: *New code lien \u2014 Jefferson County KY* \u00b7 recorded 12/29/2026 \u00b7 [Tier 2]\n*Property:* 7016 Bear Creek Dr, Louisville KY 40207\n*Owner:* RB PROPERTIES II LLC\n*Lien type:* Code fine lien \u00b7 *Filings:* 1 \u00b7 *Book/Page:* L 2980 510\n*PVA:* unverified\n*Why call:* investor/entity owner with unpaid fine\n*People to Forewarn (KY SOS):* Manager: *Robert Boden*\n*Registered agent:* ROBERT S. BODEN 15024 TRADITION DRIVE LOUISVILLE, KY, 40245 \u00b7 *Status:* Active \u00b7 <https://sosbes.sos.ky.gov/BusSearchNProfile/Profile.aspx?ctr=1216685|SOS profile>",
+      "type": "mrkdwn"
+     },
+     "type": "section"
+    },
+    {
+     "block_id": "log_help",
+     "elements": [
+      {
+       "text": "_then pick what happened_ \u00b7 *RB PROPERTIES II LLC*\nType the number you called in the box, then pick what happened: the call is logged on this card with that number. Another number for the same person: type it and pick again.",
+       "type": "mrkdwn"
+      }
+     ],
+     "type": "context"
+    },
+    {
+     "block_id": "num_0",
+     "dispatch_action": false,
+     "element": {
+      "action_id": "number",
+      "placeholder": {
+       "text": "(502) 555-1234",
+       "type": "plain_text"
+      },
+      "type": "plain_text_input"
+     },
+     "label": {
+      "text": "Number you called",
+      "type": "plain_text"
+     },
+     "optional": true,
+     "type": "input"
+    },
+    {
+     "block_id": "log_controls",
+     "elements": [
+      {
+       "action_id": "log_outcome",
+       "options": [
+        {
+         "text": {
+          "text": "No Answer",
+          "type": "plain_text"
+         },
+         "value": "No Answer"
+        },
+        {
+         "text": {
+          "text": "Voicemail",
+          "type": "plain_text"
+         },
+         "value": "Voicemail"
+        },
+        {
+         "text": {
+          "text": "Wrong Number",
+          "type": "plain_text"
+         },
+         "value": "Wrong Number"
+        },
+        {
+         "text": {
+          "text": "Disconnected",
+          "type": "plain_text"
+         },
+         "value": "Disconnected"
+        },
+        {
+         "text": {
+          "text": "DNC Correct",
+          "type": "plain_text"
+         },
+         "value": "DNC Correct"
+        },
+        {
+         "text": {
+          "text": "Not Interested",
+          "type": "plain_text"
+         },
+         "value": "Not Interested"
+        },
+        {
+         "text": {
+          "text": "Callback Requested",
+          "type": "plain_text"
+         },
+         "value": "Callback Requested"
+        },
+        {
+         "text": {
+          "text": "Interested \u2013 HOT",
+          "type": "plain_text"
+         },
+         "value": "Interested \u2013 HOT"
+        },
+        {
+         "text": {
+          "text": "Appointment Set",
+          "type": "plain_text"
+         },
+         "value": "Appointment Set"
+        },
+        {
+         "text": {
+          "text": "Already Sold / Listed",
+          "type": "plain_text"
+         },
+         "value": "Already Sold / Listed"
+        }
+       ],
+       "placeholder": {
+        "text": "Pick what happened",
+        "type": "plain_text"
+       },
+       "type": "static_select"
+      }
+     ],
+     "type": "actions"
+    }
+   ],
+   "channel": "C0CQMN29C30",
+   "keys": [
+    "L 2980 510",
+    "7016 BEAR CREEK DR"
+   ],
+   "owner": "RB PROPERTIES II LLC",
+   "text": "New code lien: 7016 Bear Creek Dr (LIEN)"
+  }
+ ],
  "seen": [
   "L 2975 368",
   "L 2975 758",
@@ -1361,6 +1626,251 @@
   "L 2980 396",
   "L 2980 320",
   "L 2980 334",
-  "L 2980 302"
+  "L 2980 302",
+  "L 2980 688",
+  "L 2980 464",
+  "L 2980 724",
+  "L 2980 550",
+  "L 2980 582",
+  "L 2980 646",
+  "L 2980 690",
+  "L 2980 876",
+  "L 2980 754",
+  "L 2980 516",
+  "L 2980 966",
+  "L 2980 828",
+  "L 2980 886",
+  "L 2980 796",
+  "L 2980 706",
+  "L 2980 704",
+  "L 2980 700",
+  "L 2980 648",
+  "L 2980 678",
+  "L 2980 492",
+  "L 2980 844",
+  "L 2980 798",
+  "L 2980 770",
+  "L 2980 674",
+  "L 2980 978",
+  "L 2980 766",
+  "L 2980 588",
+  "L 2980 732",
+  "L 2980 718",
+  "L 2980 944",
+  "L 2980 586",
+  "L 2980 784",
+  "L 2980 826",
+  "L 2980 908",
+  "L 2980 822",
+  "L 2980 888",
+  "L 2980 838",
+  "L 2980 880",
+  "L 2980 644",
+  "L 2980 660",
+  "L 2980 672",
+  "L 2980 848",
+  "L 2980 910",
+  "L 2980 938",
+  "L 2980 808",
+  "L 2980 884",
+  "L 2980 598",
+  "L 2980 374",
+  "L 2980 554",
+  "L 2980 722",
+  "L 2980 850",
+  "L 2980 668",
+  "L 2980 894",
+  "L 2980 934",
+  "L 2980 776",
+  "L 2980 726",
+  "L 2980 650",
+  "L 2980 832",
+  "L 2980 816",
+  "L 2980 680",
+  "L 2980 372",
+  "L 2980 696",
+  "L 2980 974",
+  "L 2980 932",
+  "L 2980 896",
+  "L 2980 684",
+  "L 2980 376",
+  "L 2980 620",
+  "L 2980 834",
+  "L 2980 956",
+  "L 2980 936",
+  "L 2980 702",
+  "L 2980 462",
+  "L 2980 842",
+  "L 2980 450",
+  "L 2980 780",
+  "L 2980 778",
+  "L 2980 962",
+  "L 2980 740",
+  "L 2980 786",
+  "L 2980 902",
+  "L 2980 524",
+  "L 2980 760",
+  "L 2980 872",
+  "L 2980 882",
+  "L 2980 632",
+  "L 2980 782",
+  "L 2980 666",
+  "L 2980 950",
+  "L 2980 960",
+  "L 2980 676",
+  "L 2980 970",
+  "L 2980 758",
+  "L 2980 858",
+  "L 2980 682",
+  "L 2980 772",
+  "L 2980 472",
+  "L 2980 456",
+  "L 2980 868",
+  "L 2980 870",
+  "L 2980 664",
+  "L 2980 694",
+  "L 2980 448",
+  "L 2980 774",
+  "L 2980 592",
+  "L 2980 594",
+  "L 2980 606",
+  "L 2980 900",
+  "L 2980 518",
+  "L 2980 600",
+  "L 2980 454",
+  "L 2980 788",
+  "L 2980 860",
+  "L 2980 954",
+  "L 2980 610",
+  "L 2980 692",
+  "L 2980 904",
+  "L 2980 642",
+  "L 2980 836",
+  "L 2980 470",
+  "L 2980 584",
+  "L 2980 634",
+  "L 2980 942",
+  "L 2980 862",
+  "L 2980 662",
+  "L 2980 980",
+  "L 2980 708",
+  "L 2980 514",
+  "L 2980 636",
+  "L 2980 840",
+  "L 2980 458",
+  "L 2980 864",
+  "L 2980 752",
+  "L 2980 756",
+  "L 2980 602",
+  "L 2980 976",
+  "L 2980 608",
+  "L 2980 814",
+  "L 2980 852",
+  "L 2980 890",
+  "L 2980 874",
+  "L 2980 548",
+  "L 2980 866",
+  "L 2980 658",
+  "L 2980 734",
+  "L 2980 604",
+  "L 2980 614",
+  "L 2980 762",
+  "L 2980 898",
+  "L 2980 596",
+  "L 2980 710",
+  "L 2980 764",
+  "L 2980 952",
+  "L 2980 810",
+  "L 2980 654",
+  "L 2980 656",
+  "L 2980 520",
+  "L 2980 510",
+  "L 2980 818",
+  "L 2980 824",
+  "L 2980 716",
+  "L 2980 640",
+  "L 2980 804",
+  "L 2980 946",
+  "L 2980 738",
+  "L 2980 800",
+  "L 2980 972",
+  "L 2980 830",
+  "L 2980 736",
+  "L 2980 616",
+  "L 2980 906",
+  "L 2980 958",
+  "L 2980 552",
+  "L 2980 812",
+  "L 2980 652",
+  "L 2980 794",
+  "L 2980 846",
+  "L 2980 638",
+  "L 2980 768",
+  "L 2980 790",
+  "L 2980 792",
+  "L 2980 968",
+  "L 2980 742",
+  "L 2980 686",
+  "L 2980 698",
+  "L 2980 712",
+  "L 2980 730",
+  "L 2980 964",
+  "L 2980 940",
+  "L 2980 522",
+  "L 2980 378",
+  "L 2980 802",
+  "L 2980 380",
+  "L 2980 670",
+  "L 2980 948",
+  "L 2980 466",
+  "L 2980 468",
+  "L 2980 474",
+  "L 2980 476",
+  "L 2980 478",
+  "L 2980 480",
+  "L 2980 482",
+  "L 2980 484",
+  "L 2980 486",
+  "L 2980 488",
+  "L 2980 490",
+  "L 2980 494",
+  "L 2980 496",
+  "L 2980 498",
+  "L 2980 500",
+  "L 2980 556",
+  "L 2980 912",
+  "L 2980 914",
+  "L 2980 916",
+  "L 2980 918",
+  "L 2980 920",
+  "L 2980 922",
+  "L 2980 924",
+  "L 2980 926",
+  "L 2980 928",
+  "L 2980 930",
+  "L 2980 744",
+  "L 2980 856",
+  "L 2980 714",
+  "L 2980 546",
+  "L 2980 806",
+  "L 2980 720",
+  "L 2980 452",
+  "L 2980 854",
+  "L 2980 590",
+  "L 2980 878",
+  "L 2980 746",
+  "L 2980 612",
+  "L 2980 728",
+  "L 2980 820",
+  "L 2980 460",
+  "L 2980 512",
+  "L 2980 622",
+  "L 2980 624",
+  "L 2980 626",
+  "L 2980 628",
+  "L 2980 630",
+  "L 2980 748",
+  "L 2980 892",
+  "L 2980 618"
  ]
 }
